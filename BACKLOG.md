@@ -363,11 +363,16 @@ DONE — w pełni zaimplementowane. Auth, login/register, settings z kluczem Ope
 
 - `src/app/domain/domain.service.ts` — switch + delegacja
 - `src/app/domain/exercise.service.ts` — NOWY, logika exercise
-- `src/app/domain/exercise.service.spec.ts` — NOWY, testy (do zrobienia)
+- `src/app/domain/exercise.service.spec.ts` — NOWY, testy jednostkowe
 
 ## Status
 
-PARTIALLY DONE — kroki 1-2 wdrożone, krok 3 (testy) do zrobienia. Plik `exercise.service.spec.ts` nie istnieje — brak testów jednostkowych dla `ExerciseService.startExercise()`, `submitExercise()`, `selectNote()`, `deselectNote()`.
+DONE — wszystkie 3 kroki wdrożone.
+
+**Zrobione:**
+- Registry → switch — `Map` + `registerCommandHandlers()`/`registerQueryHandlers()` zastąpione `switch (command.type)` w `execute()` i `query()`; TypeScript zawęża typ w każdym case (`domain.service.ts`)
+- Split ExerciseService — logika exercise (`startExercise`, `submitExercise`, `selectNote`, `deselectNote`) wydzielona do `ExerciseService`; `DomainService` tylko deleguje przez `delegateExercise()`
+- Testy `exercise.service.spec.ts` — 19 testów pokrywających ścieżki success i error wszystkich 4 publicznych metod; pełny zestaw 345 testów przechodzi
 
 ---
 

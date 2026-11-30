@@ -24,7 +24,6 @@ currently being simplified and should not be treated as final.
 
 - Angular 22
 - TypeScript
-- Angular Signals
 - Vitest for the main application tests
 - Tonal.js for music theory
 - LangChain for the AI agent

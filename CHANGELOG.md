@@ -10,6 +10,7 @@ a projekt stosuje [Semantic Versioning](https://semver.org/).
 ## [0.14.0] — 2026-10-13
 
 ### Added
+- **P18: DomainService registry→switch + split ExerciseService** — `Map` + `register*Handlers()` zastąpione `switch` na polu dyskryminatora w [`DomainService.execute()`](src/app/domain/domain.service.ts:52) i [`query()`](src/app/domain/domain.service.ts:77); logika exercise wydzielona do nowego [`ExerciseService`](src/app/domain/exercise.service.ts) (start/submit/select/deselect), DomainService tylko deleguje; 19 testów jednostkowych w [`exercise.service.spec.ts`](src/app/domain/exercise.service.spec.ts) ([`BACKLOG.md`](BACKLOG.md:348))
 - **P40: Nowe endpointy auth (zmiana/reset hasła)** — `changePassword()` (PUT `/api/auth/password`), `requestPasswordReset()` (POST `/api/auth/forgot-password`), `resetPassword()` (POST `/api/auth/reset-password`) w [`AuthApiService`](src/app/services/auth-api.service.ts) i [`AuthService`](src/app/auth/auth.service.ts) ([`BACKLOG.md`](BACKLOG.md:1202))
 - **`authGuard`** — sprawdza sesję via `GET /api/me` przed wejściem na `/app` i `/settings`, redirect do `/login` przy 401 ([`src/app/auth/auth.guard.ts`](src/app/auth/auth.guard.ts))
 - **Strona `/forgot-password`** — formularz email → zawsze komunikat sukcesu z jasnymi kolejnymi krokami (ochrona przed enumeracją emaili) + wskazówka, że w trybie deweloperskim link jest logowany w konsoli backendu; link "Zapomniałem hasła?" na loginie ([`src/app/auth/forgot-password/forgot-password.component.ts`](src/app/auth/forgot-password/forgot-password.component.ts))
