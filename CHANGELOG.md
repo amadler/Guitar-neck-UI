@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.15.0] — 2026-11-30
+
+### Fixed
+- **P36: Cursor:pointer tylko w exercise mode** — usunięto mylący `cursor: pointer` z markerów gryfu w trybie show (non-exercise). Domyślny kursor dla nieklikalnych kropek, `cursor: pointer` tylko w exercise mode dla `.fretboard__dot--exercise-selected` i `.fretboard__dot--exercise-hidden`. Dodana klasa `.fretboard__dot--non-interactive` ([`src/app/freatboard/freatboard.component.scss`](src/app/freatboard/freatboard.component.scss), [`src/app/freatboard/freatboard.component.html`](src/app/freatboard/freatboard.component.html))
+
+### Updated (BACKLOG cleanup)
+- **P21: Markdown rendering** — oznaczony jako DONE (był już zaimplementowany od v0.14.0, BACKLOG nieaktualny)
+- **P31: Angular NG0955 track duplicates** — oznaczony jako DONE (wszystkie `@for` używają `track $index`)
+- **P32: Angular NG0956 track by identity** — oznaczony jako DONE (chat component używa `track $index`)
+- **P33: Favicon 404** — oznaczony jako DONE (plik istnieje, konfiguracja poprawna, HTTP 200 na produkcji)
+
+### Changed
+- **P36: Fretboard dot cursor** — `cursor: pointer` usunięty z `.fretboard__selected` i `.fretboard__dot--exercise-hidden` w CSS; dodany warunkowo tylko dla exercise mode
+
+---
+
+## [0.14.0] — 2026-10-13
+
 All notable changes to the **Guitar Neck UI** project are documented in this file.
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/),

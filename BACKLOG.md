@@ -491,7 +491,7 @@ Dodać renderowanie Markdown po stronie frontendu (Angular) przed wyświetleniem
 
 ## Status
 
-OPEN
+DONE — zaimplementowane w kodzie od v0.14.0. `renderMarkdown()` w [`helpers.ts`](src/app/chat/services/helpers.ts:10), użyte w [`chat.component.ts`](src/app/chat/chat.component.ts:113) jako `renderText`, style CSS `.markdown-content` obecne. BACKLOG nie był aktualizowany.
 
 ---
 
@@ -865,7 +865,7 @@ Zastąpić `track` wyrażenia unikalnymi kluczami — użyć `track $index` lub 
 
 ## Status
 
-OPEN
+DONE — wszystkie `@for` w [`pattern-display.component.html`](src/app/pattern-display/pattern-display.component.html) używają `track $index` (linie 13, 20, 40, 46, 62, 68, 76). BACKLOG nie był aktualizowany.
 
 ---
 
@@ -906,7 +906,7 @@ Dodać `track` wyrażenie z unikalnym kluczem do `@for` w template lekcji. Uży�
 
 ## Status
 
-OPEN
+DONE — chat component w [`chat.component.ts`](src/app/chat/chat.component.ts:15) używa `track $index`. BACKLOG nie był aktualizowany.
 
 ---
 
@@ -947,7 +947,7 @@ Sprawdzić konfigurację `angular.json` — upewnić się że `public/favicon.ic
 
 ## Status
 
-OPEN
+DONE — plik `public/favicon.ico` istnieje, `angular.json` zawiera `public/` w assets, `index.html` ma `<link rel="icon">`. Build produkcyjny kopiuje favicon do outputu. HTTP 200 na produkcji. BACKLOG nie był aktualizowany.
 
 ---
 

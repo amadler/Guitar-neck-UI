@@ -29,7 +29,7 @@
             @if ((isNoteOnFret(i, 0) || (exerciseMode() && isPhysicalPositionInRange(i, 0))) && isNoteInRange(0)) {
               @if (!isNoteSelected(i, 0) && !isExerciseSelected(i, 0)) {
                 <button
-                  [ngClass]="['fretboard__dot', 'fretboard__open-note-btn', exerciseMode() ? 'fretboard__dot--exercise-hidden' : '']"
+                  [ngClass]="['fretboard__dot', 'fretboard__open-note-btn', exerciseMode() ? 'fretboard__dot--exercise-hidden' : 'fretboard__dot--non-interactive']"
                   (click)="fretNoteClicked(i, 0)"
                 >
                   @if (showNoteLabels) {
@@ -43,6 +43,7 @@
                     'fretboard__dot',
                     getRoleCssClass(i, 0),
                     isExerciseSelected(i, 0) ? 'fretboard__dot--exercise-selected' : '',
+                    !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                   ]"
                   (click)="fretNoteClicked(i, 0)"
                 >
@@ -59,6 +60,7 @@
                     getRoleCssClass(i, 0),
                     isExerciseSelected(i, 0) ? 'fretboard__dot--exercise-selected' : '',
                     isReferencePosition(i, 0) ? 'fretboard__dot--reference' : '',
+                    !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                   ]"
                   (click)="fretNoteClicked(i, 0)"
                 >
@@ -80,7 +82,7 @@
               @if ((isNoteOnFret(i, fret) || (exerciseMode() && isPhysicalPositionInRange(i, fret))) && isNoteInRange(fret)) {
                 @if (!isNoteSelected(i, fret) && !isExerciseSelected(i, fret)) {
                   <button
-                    [ngClass]="['fretboard__dot', exerciseMode() ? 'fretboard__dot--exercise-hidden' : '']"
+                    [ngClass]="['fretboard__dot', exerciseMode() ? 'fretboard__dot--exercise-hidden' : 'fretboard__dot--non-interactive']"
                     (click)="fretNoteClicked(i, fret)"
                   >
                     @if (showNoteLabels) {
@@ -94,6 +96,7 @@
                       'fretboard__dot',
                       getRoleCssClass(i, fret),
                       isExerciseSelected(i, fret) ? 'fretboard__dot--exercise-selected' : '',
+                      !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                     ]"
                     (click)="fretNoteClicked(i, fret)"
                   >
@@ -110,6 +113,7 @@
                       getRoleCssClass(i, fret),
                       isExerciseSelected(i, fret) ? 'fretboard__dot--exercise-selected' : '',
                       isReferencePosition(i, fret) ? 'fretboard__dot--reference' : '',
+                      !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                     ]"
                     (click)="fretNoteClicked(i, fret)"
                   >

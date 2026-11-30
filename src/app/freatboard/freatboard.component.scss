@@ -152,7 +152,6 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  cursor: pointer;
   z-index: 1;
 }
 
@@ -166,17 +165,22 @@
 .fretboard__dot--exercise-hidden {
   opacity: 0.15;
   background-color: var(--guitar-neck-marker-bg-color);
-  cursor: pointer;
   transition: opacity 0.15s ease;
 }
 .fretboard__dot--exercise-hidden:hover {
   opacity: 0.35;
 }
 
+/* Non-exercise mode: dots are not interactive, show default cursor */
+.fretboard__dot--non-interactive {
+  cursor: default;
+}
+
 /* Selected note in exercise mode — clearly visible with note name */
 .fretboard__dot--exercise-selected {
   background-color: var(--guitar-neck-marker-bg-color);
   color: var(--guitar-neck-marker--color);
+  cursor: pointer;
   outline: 3px solid var(--md-primary);
   outline-offset: 2px;
   box-shadow: 0 0 8px rgba(56, 105, 72, 0.4);
