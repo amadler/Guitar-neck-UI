@@ -1070,7 +1070,7 @@ Usunąć `cursor: pointer` i `(click)` handler w trybie show (gdy `!exerciseMode
 
 ## Status
 
-OPEN
+DONE — zaimplementowane w v0.15.0. Usunięto `cursor: pointer` z `.fretboard__selected` i `.fretboard__dot--exercise-hidden` w CSS. Dodano klasę `.fretboard__dot--non-interactive` z `cursor: default`, stosowaną warunkowo gdy `!exerciseMode()`. `cursor: pointer` tylko w exercise mode (`.fretboard__dot--exercise-selected`).
 
 ---
 
