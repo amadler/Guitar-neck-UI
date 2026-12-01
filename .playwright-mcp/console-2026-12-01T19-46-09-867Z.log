@@ -1,0 +1,3 @@
+[    1374ms] [LOG] Angular is running in development mode. @ http://localhost:4200/@fs/C:/code/Guitar-neck-app/Guitar%20neck%20UI/.angular/cache/22.1.7/Guitar-neck-UI/vite/deps/core-C_jCkcA3.js?v=fe967c15:12661
+[    1739ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:3001/api/me:1
+[  309300ms] [LOG] Angular is running in development mode. @ http://localhost:4200/@fs/C:/code/Guitar-neck-app/Guitar%20neck%20UI/.angular/cache/22.1.7/Guitar-neck-UI/vite/deps/core-C_jCkcA3.js?v=fe967c15:12661

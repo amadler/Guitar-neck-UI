@@ -16,6 +16,7 @@ export interface ChatBody {
   text: string;
   domainState?: DomainState;
   lessonMode: boolean;
+  lessonId?: string;
 }
 
 @Injectable({ providedIn: 'root' })

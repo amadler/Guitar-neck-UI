@@ -188,6 +188,7 @@ export class ChatService {
           text: userMessage,
           domainState: this.domainService.currentState(),
           lessonMode: this._lessonMode,
+          lessonId: this._lessonId ?? undefined,
         },
         (event) => {
           switch (event.type) {
