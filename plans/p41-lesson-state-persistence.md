@@ -380,3 +380,11 @@ Faza 3 (Weryfikacja):
 - Endpointy `GET/PUT /api/chat/threads/:id/state` mogą być zastąpione przez `stream.values`
 - Ale struktura danych (`DomainState`, `ChatMessage[]`) w bazie pozostaje
 - SDK odczyta DomainState z `stream.values` zamiast z endpointu, ale źródło danych to wciąż `session_state`
+
+---
+
+## Groomed: 2026-12-01
+
+- BACKLOG.md entry: P41 (Utrata stanu lekcji po refreshie)
+- Consistency check: ✅ — brak konfliktów z ADR-ami i innymi planami
+- Groomed by: plan-grooming skill
