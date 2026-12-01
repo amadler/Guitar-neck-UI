@@ -1200,9 +1200,9 @@ Dodać brakujące wpisy do `CHROMA_MAP` w [`src/app/shared/note-utils.ts`](src/a
 - Wszystkie testy przechodzą
 - C# dur, F# dur, D# dur wyświetlają się z poprawnymi kolorami interwałów
 
-DONE — testy (`npm test`) 37 files / 341 tests passed, `tsc` clean, `npm run build:prod` success (2026-10-13).
+DONE — zaimplementowane na branchu `feature/P39-chroma-enharmonic-equivalents`, wmergowane do `master` (2026-12-01). 38 files / 345 tests passed, `tsc` clean, `npm run build:prod` success.
 
-DONE — zaimplementowane na branchu `new-fe-endpoints` (2026-10-13).
+**Uwaga:** Wartości chroma w oryginalnym planie były niepoprawne (np. `E#` → 4 zamiast poprawnego 5). Implementacja używa poprawnych wartości wynikających z teorii muzyki.
 
 ---
 

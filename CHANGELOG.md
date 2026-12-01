@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **P39: CHROMA_MAP enharmonic equivalents** — dodano brakujące enharmoniczne odpowiedniki do `CHROMA_MAP` w [`note-utils.ts`](src/app/shared/note-utils.ts): pojedyncze znaki (`E#`, `B#`), podwójne krzyżyki (`C##`–`B##`) i podwójne bemole (`Cbb`–`Bbb`). Skale z wieloma znakami (C# dur, F# dur, D# dur) wyświetlają teraz poprawne kolory interwałów. ([`BACKLOG.md`](BACKLOG.md:1142))
+
 ## [0.15.0] — 2026-11-30
 
 ### Fixed
