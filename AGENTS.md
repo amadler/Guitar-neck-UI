@@ -1,6 +1,96 @@
 # AGENTS.md
 
-This file provides guidance to agents when working with code in this repository.
+This file defines the **implementation pipeline** and **available skills** for this project.
+
+Agents MUST follow the pipeline when implementing backlog items. Do not skip steps.
+
+---
+
+## Implementation Pipeline
+
+When asked to implement a backlog item (e.g. "implement P42" or "implement plan from /plans/foo.md"), follow this sequence:
+
+```
+Preflight -> [Groom] -> Implement -> Code Review -> Merge (HITL) -> Close
+```
+
+### Step 0: Preflight (ALWAYS)
+1. Identify the backlog item (P##) or plan file
+2. **Determine the default branch**: run `git symbolic-ref refs/remotes/origin/HEAD` or use `master` as fallback
+3. **Check current branch** — if on the default branch (master/main), STOP and create a branch: `git checkout -b feature/PXX-short-description`
+4. If branch already exists, use it (resuming work)
+5. Load relevant skills from the list below
+
+### Step 1: Groom (if plan exists in /plans/)
+Use skill: **plan-grooming**
+- Read the plan from /plans/
+- Check if BACKLOG.md entry already exists — do NOT duplicate
+- Check consistency with other plans and ADRs — report conflicts, do not block
+- Create/update BACKLOG.md entry with link to plan
+- Mark plan as ## Groomed: YYYY-MM-DD
+
+### Step 2: Implement
+Use skill: **implement-backlog-item**
+- Work exclusively on the feature branch
+- Implement + tests
+- Commit with descriptive message
+- You MAY push the feature branch (not the default branch)
+
+### Step 3: Code Review
+Use skill: **code-review**
+- Review changes against project standards and spec
+- Fix any issues found
+
+### Step 4: Merge (HITL — Human In The Loop)
+1. Present summary of changes to the user
+2. Wait for user decision:
+   - User says "merge" → `git checkout $DEFAULT_BRANCH && git merge feature/PXX --no-ff`
+   - User says "I'll merge manually" → stop here
+3. Do NOT push the default branch
+
+### Step 5: Close (after merge)
+Use skill: **close-backlog-item**
+- Verify: npm run build, npm test
+- Mark BACKLOG.md as DONE
+- Archive plan to zip (max 1 per month)
+- Add entry to CHANGELOG.md under ## Unreleased
+- Perform a local maintenance commit on the default branch (limited files only)
+- Do NOT push the default branch
+
+---
+
+## Available Skills
+
+### Core Pipeline Skills (MUST use)
+| Skill                      | When to use                                     |
+| -------------------------- | ----------------------------------------------- |
+| **plan-grooming**          | When a plan in /plans/ needs a BACKLOG.md entry |
+| **implement-backlog-item** | When implementing a backlog item                |
+| **code-review**            | After implementation, before merge              |
+| **close-backlog-item**     | After merge, to close the item properly         |
+
+### Supporting Skills (use when needed)
+| Skill                             | When to use                                      |
+| --------------------------------- | ------------------------------------------------ |
+| **working-with-GIT-repositories** | All git operations (branch, commit, merge, push) |
+| **updating-backlog**              | Creating or updating BACKLOG.md entries          |
+| **audit-project-backlog**         | Periodic cleanup and consistency audit           |
+
+---
+
+## Critical Rules
+
+0. **HINL: Dirty Working Tree** — if the working tree is not clean at task start: STOP, do not modify files, do not stash, do not reset, report to user.
+
+1. **ALWAYS work on a feature branch** — never implement on the default 
+2. **You MAY push feature/fix/hotfix branches** — never push the default branch
+3. **ALWAYS run build + tests** before marking anything as DONE
+4. **Maintenance commit on the default branch** is ONLY allowed via close-backlog-item after merge, and ONLY for: BACKLOG.md, CHANGELOG.md, README.md, PRODUCT_OVERVIEW.md, plans/* removal, archived-plans_*.zip
+5. **ALWAYS present a checklist summary** before attempt_completion
+6. **NEVER modify ADRs or plans** outside Architect mode — they are read-only
+7. **Keep BACKLOG.md entries concise** — link to plans instead of duplicating
+
+---
 
 ## Build / Test / Lint
 
@@ -9,33 +99,6 @@ This file provides guidance to agents when working with code in this repository.
 - **Run all tests**: `npm test` (Vitest runner)
 - **Compodoc docs**: `npm run compodoc` (serves at localhost:8080)
 - **Deploy**: via Cloudflare Workers — `wrangler.toml` deploys from `dist/guitar-neck-ui/browser` with SPA fallback
-
-## Skills
-
-This repository uses the following skills (located in `~/.roo/skills/`):
-
-- **`working-with-GIT-repositories`** — Git workflow: status checks, staged review, commit approval, no destructive operations without consent.
-- **`fix-broken-tests`** — Diagnose and fix failing tests without hiding bugs or adjusting tests to match buggy implementations.
-- **`updating-backlog`** — Create, update, complete, and archive backlog items in `BACKLOG.md`; move completed work to `CHANGELOG.md`.
-- 
-## Non-Obvious Project Facts
-
-- **DomainService uses Registry Pattern** — commands/queries dispatched via `Map<string, Handler>`, not switch/if-else. Add new handlers by registering in `registerCommandHandlers()` or `registerQueryHandlers()`.
-- **TonalFacadeService is the ONLY allowed importer of `@tonaljs/*`**. All other services must go through it. Violating this creates coupling.
-- **DomainValidator returns `null` on success, `DomainResult` on failure** — not boolean. Chain with `??` operator.
-- **Note comparison uses chroma (pitch class 0-11)** via `noteToChroma()` in `src/app/shared/note-utils.ts`. Never compare note names as strings — C# and Db are the same pitch.
-- **Two separate AI chat implementations**: old in `projects/guitar-chat/` (legacy), new in `src/app/chat/` (LangChain agent with Zod-schema tools). New code should use the LangChain version.
-- **AI chat stores API key** in `localStorage.getItem('modelApiKey')` or prompts user. Model: `deepseek/deepseek-v4-flash` via OpenRouter.
-- **Shape positions use `fretOffset` (relative)** not absolute frets. `ShapeResolverService` calculates actual frets. Cowboy shapes have fixed rootNote that cannot be overridden.
-- **`enabledStrings` persist across `clearView`** — they are NOT reset. Only the user can toggle them.
-- **`markerDisplayMode` is saved/restored** when entering/exiting compare mode (saved before forcing `note-names`).
-- **`INTERVAL_CONFIG` in `src/app/shared/tonal-adapter.ts`** is the single source of truth for all 12 intervals. All derived maps (`INTERVAL_MAP`, `INTERVAL_SEMITONE_MAP`) are built from it.
-- **Pattern name mapping** (UI → Tonal) in `tonal-adapter.ts` handles Unicode variants (`♭`/`♯` → `b`/`#`). `SCALES_NOT_IN_TONAL` and `CHORDS_NOT_IN_TONAL` sets define patterns that fallback to `CHORD_PATTERNS`/`SCALE_PATTERNS`.
-- **Angular 22 standalone** — no NgModules. Uses `@angular/build:application` builder.
-- **`tsconfig.app.json` suppresses** `nullishCoalescingNotNullable` and `optionalChainNotNullable` diagnostics.
-- **DomainState is immutable** — updated via `signal.set()`/`.update()`, never mutated in place.
-- **`spellNote()` in `note-utils.ts`** handles enharmonic spelling: minor intervals (`b2`, `b3`, etc.) get flat spelling, major/perfect get sharp spelling.
-- **Vitest globals are available without imports** — `tsconfig.spec.json` includes `"vitest/globals"` in `types`, making `describe`, `it`, `expect`, `vi`, etc. available globally. Do NOT add explicit `import { describe, expect, it, ... } from "vitest"` in spec files. However, type-only imports like `import type { MockedObject } from "vitest"` are still required — `vi` is a runtime global, not a TypeScript type namespace, so `vi.Mocked<T>` does not work.
 
 ## Code Style
 
