@@ -3,6 +3,7 @@ import { DomainService } from "../../domain/domain.service";
 import { ChatMessage } from "../models";
 import { LessonRegistryService } from "../../services/lesson-registry.service";
 import { ProgressService } from "../../services/progress.service";
+import { SessionStateService } from "../../services/session-state.service";
 import { addMessage, showError, updateLastAssistant, getCommandLabel } from "./helpers";
 import { ChatApiService } from "../../services/chat-api.service";
 
@@ -13,6 +14,7 @@ export class ChatService {
   private lessonRegistry = inject(LessonRegistryService);
   private agentApi = inject(ChatApiService);
   private progressService = inject(ProgressService);
+  private sessionState = inject(SessionStateService);
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly loading = signal(false);
@@ -29,13 +31,78 @@ export class ChatService {
 
   private _waitingForUser = false;
 
+  /** Debounce timer handle for auto-save. */
+  private _saveTimer: ReturnType<typeof setTimeout> | null = null;
+
   /** Clear the cached agent so the next send() rebuilds it with fresh config. */
   resetAgent(): void {
+    const oldThreadId = this._threadId;
     this._threadId = crypto.randomUUID();
     this._lessonMode = false;
     this._lessonId = null;
     this._exerciseId = null;
     this._waitingForUser = false;
+
+    // Clear saved state for the old thread (fire-and-forget)
+    void this.sessionState.clearSession(oldThreadId).catch(() => {});
+  }
+
+  /**
+   * Try to restore a previous session for the given lesson.
+   * Returns true if a saved state was found and restored.
+   */
+  async tryRestoreSession(lessonId: string): Promise<boolean> {
+    const threadId = this._threadId;
+    const saved = await this.sessionState.loadSession(threadId);
+    if (!saved) return false;
+
+    // Restore domain state
+    if (saved.domainState) {
+      this.domainService.replaceState(saved.domainState);
+    }
+
+    // Restore messages
+    if (saved.messages && saved.messages.length > 0) {
+      this.messages.set(saved.messages);
+    }
+
+    // Restore metadata
+    this._lessonMode = true;
+    this._lessonId = saved.lessonId ?? lessonId;
+    this._waitingForUser = saved.waitingForUser ?? false;
+    this._exerciseId = saved.exerciseId ?? null;
+
+    return true;
+  }
+
+  /**
+   * Schedule a debounced save of the current session state.
+   * Waits 2 seconds after the last change before persisting.
+   */
+  private scheduleSave(): void {
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+    }
+    this._saveTimer = setTimeout(() => {
+      this._saveTimer = null;
+      void this.persistState();
+    }, 2000);
+  }
+
+  private async persistState(): Promise<void> {
+    if (!this._lessonId) return;
+
+    try {
+      await this.sessionState.saveSession(this._threadId, {
+        domainState: this.domainService.currentState(),
+        messages: this.messages(),
+        lessonId: this._lessonId,
+        waitingForUser: this._waitingForUser,
+        exerciseId: this._exerciseId,
+      });
+    } catch {
+      // Session persistence is best-effort — ignore backend failures.
+    }
   }
 
   /**
@@ -97,10 +164,12 @@ export class ChatService {
 
     if (options.showUserInput) {
       addMessage(this.messages, { role: 'user', text: userMessage });
+      this.scheduleSave();
     }
 
     if (options.showAssistantOutput) {
       addMessage(this.messages, { role: 'assistant', text: '', streaming: true });
+      this.scheduleSave();
     }
 
     try {
@@ -131,6 +200,7 @@ export class ChatService {
                 this._exerciseId = event.command.question;
               }
               this.domainService.execute(event.command);
+              this.scheduleSave();
               // Add to last assistant message as clickable history
               if (options.showAssistantOutput) {
                 const label = getCommandLabel(event.command);
@@ -148,11 +218,13 @@ export class ChatService {
 
             case 'interrupt':
               this._waitingForUser = event.waitingForUser;
+              this.scheduleSave();
               break;
 
             case 'error':
               if (options.showAssistantOutput) {
                 showError(this.messages, event.message);
+                this.scheduleSave();
               }
               break;
 
@@ -161,6 +233,7 @@ export class ChatService {
                 updateLastAssistant(this.messages, {
                   streaming: false,
                 });
+                this.scheduleSave();
               }
               break;
           }
@@ -171,6 +244,7 @@ export class ChatService {
 
       if (options.showAssistantOutput) {
         showError(this.messages, errorMsg);
+        this.scheduleSave();
       }
     } finally {
       this.loading.set(false);
@@ -232,12 +306,16 @@ export class ChatService {
   }
 
   reset(): void {
+    const oldThreadId = this._threadId;
     this.messages.set([]);
     this._threadId = crypto.randomUUID();
     this._lessonMode = false;
     this._lessonId = null;
     this._exerciseId = null;
     this._waitingForUser = false;
+
+    // Clear saved state for the old thread (fire-and-forget)
+    void this.sessionState.clearSession(oldThreadId).catch(() => {});
   }
 
 }

@@ -371,6 +371,14 @@ export class DomainService {
 
   // ─── Helpers ─────────────────────────────────────────────────────────
 
+  /**
+   * Replace the entire DomainState directly.
+   * Used by ChatService.tryRestoreSession() to restore saved state after refresh.
+   */
+  replaceState(newState: DomainState): void {
+    this.stateSignal.set(newState);
+  }
+
   private emitState(newState: DomainState): DomainResult<DomainState> {
     this.stateSignal.set(newState);
     return { success: true, data: newState };

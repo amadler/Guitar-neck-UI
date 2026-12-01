@@ -62,14 +62,20 @@ export class AppPageComponent implements OnInit, AfterViewInit {
   /** Whether the fretboard is in exercise selection mode. */
   exerciseMode = computed(() => this.domainService.currentState().exerciseMode);
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     const lessonId = this.route.snapshot.queryParamMap.get('lesson');
     if (lessonId) {
       const lesson = this.lessonRegistry.getLesson(lessonId);
       if (lesson) {
-        // Enable AI mode and start the lesson
+        // Enable AI mode
         this.domainService.execute({ type: 'set-ai-mode', enabled: true });
-        this.chatService.startLesson(lessonId);
+
+        // Try to restore a previous session for this lesson
+        const restored = await this.chatService.tryRestoreSession(lessonId);
+        if (!restored) {
+          // No saved state — start a fresh lesson
+          this.chatService.startLesson(lessonId);
+        }
       }
     }
   }
