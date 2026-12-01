@@ -59,6 +59,36 @@ export class SessionStateService {
     }
   }
 
+  /**
+   * Find the latest threadId for a given lesson.
+   * Returns null if no thread exists for this lesson.
+   */
+  async findThreadByLesson(lessonId: string): Promise<string | null> {
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/api/chat/threads/by-lesson/${encodeURIComponent(lessonId)}`,
+        {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+        },
+      );
+
+      if (response.status === 404) {
+        return null;
+      }
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const data = await response.json() as { threadId: string };
+      return data.threadId;
+    } catch {
+      return null;
+    }
+  }
+
   async clearSession(threadId: string): Promise<void> {
     const response = await fetch(
       `${this.baseUrl}/api/chat/threads/${encodeURIComponent(threadId)}/state`,

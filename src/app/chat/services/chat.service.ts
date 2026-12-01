@@ -49,10 +49,17 @@ export class ChatService {
 
   /**
    * Try to restore a previous session for the given lesson.
+   * Looks up the existing threadId from the backend (by lessonId),
+   * then loads the saved state for that thread.
    * Returns true if a saved state was found and restored.
    */
   async tryRestoreSession(lessonId: string): Promise<boolean> {
-    const threadId = this._threadId;
+    // Find the existing thread for this lesson from the backend
+    const threadId = await this.sessionState.findThreadByLesson(lessonId);
+    if (!threadId) return false;
+
+    this._threadId = threadId as `${string}-${string}-${string}-${string}-${string}`;
+
     const saved = await this.sessionState.loadSession(threadId);
     if (!saved) return false;
 
