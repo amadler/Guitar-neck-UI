@@ -1,84 +1,13 @@
-# P12: FretboardStateService — Mutable state leak → Immutable FretboardSnapshot
+# BACKLOG
 
-**Źródło:** Architecture Review Candidate 1 (Mutable state leak) — [`plans/architecture-review-2026-09-10.md`](plans/architecture-review-2026-09-10.md)
-**Plan implementacji:** [`plans/fretboard-state-immutable-refactor.md`](plans/fretboard-state-immutable-refactor.md)
-
-## Motivation
-
-Despite ADR 0005 mandating immutable state, `FretboardStateService` still holds a mutable `GuitarNote[]` array. Methods like `applyHighlightedNotes()`, `hideAllNotes()`, and `clearSelection()` mutate `note.visible`, `note.selected`, and `note.interval` **in-place**. The `GuitarNote` class itself has public mutable fields with no encapsulation.
-
-**Deletion test:** If you deleted `FretboardStateService`, the complexity would *not* concentrate — it would scatter into `FretboardOrchestrationService` (which would need its own note state) and `FretboardDisplayService` (which would need its own derived state cache). The module is **shallow**: its interface (6 public methods) is nearly as complex as its implementation.
-
-## Solution
-
-Replace the mutable `GuitarNote[]` with an **immutable snapshot** pattern. Create a `FretboardSnapshot` value object that captures the complete rendering state (which notes are visible, selected, their intervals) at a point in time. `FretboardStateService` becomes a snapshot store — `currentSnapshot: signal<FretboardSnapshot>` — updated atomically. `GuitarNote` becomes an immutable data class (or interface). The orchestration pipeline produces a new snapshot instead of mutating existing objects.
-
-### Kluczowe różnice względem poprzedniego planu (signal-based)
-
-| Aspekt | Stary plan (signal) | Nowy plan (snapshot) |
-|--------|---------------------|----------------------|
-| Stan | `signal<GuitarNote[]>` + osobne signaly | `signal<FretboardSnapshot \| null>` — wszystko w jednym |
-| `hasActiveResult` | Osobny signal | Część snapshotu |
-| `notesMap` | Przebudowywana przy każdej zmianie | Zastąpiona przez `.find()` na snapshot.notes (~150 items) |
-| Testowanie | Trzeba mockować signal + sprawdzać efekty uboczne | Asercja na równość snapshotów — czystsze |
-| `markIntervals()` | Mutuje przez serwis | Zwraca `Map<string, string>` — czysta funkcja |
-
-### Pliki do zmiany (~16)
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/shared/model/fretboard-snapshot.ts` | **NOWY** — `FretboardSnapshot` + `FretboardNote` interfejsy |
-| `src/app/shared/model/guitarNote.ts` | Klasa → immutable interface + `createGuitarNote()` factory |
-| `src/app/services/fretboard-state.service.ts` | `notes: GuitarNote[]` → `currentSnapshot: signal<FretboardSnapshot \| null>` |
-| `src/app/services/fretboard-orchestration.service.ts` | `markIntervals()` → `computeIntervals()` zwraca `Map`; `display*()` produkują snapshot |
-| `src/app/services/fretboard-display.service.ts` | Czyta z `currentSnapshot()` zamiast `notes` |
-| `src/app/services/fretboard-note-query.service.ts` | Czyta z `currentSnapshot()` zamiast `notes` |
-| `src/app/services/marker-role.service.ts` | `notes: GuitarNote[]` → `readonly GuitarNote[]` |
-| `src/app/services/note.service.ts` | `new GuitarNote()` → `createGuitarNote()` |
-| `src/app/guitar-neck/guitar-neck.component.ts` | `service.notes = ...` → `service.initialize()` |
-| `src/app/guitar-neck/guitar-neck.component.html` | Usunąć `[notes]` binding |
-| `src/app/freatboard/freatboard.component.ts` | `notes` input → getter z `currentSnapshot()` |
-| `src/app/freatboard/freatboard.component.html` | `notes()` → `notes` |
-| `src/app/legend/legend.component.ts` | `hasActiveResult()` → `currentSnapshot()?.hasActiveResult` |
-| Wszystkie `*.spec.ts` dla powyższych | Aktualizacja mocków i asercji |
-
-## Kolejność implementacji
-
-1. Stworzyć `FretboardSnapshot` type (nowy plik)
-2. `GuitarNote` → immutable interface + factory
-3. `FretboardStateService` → snapshot signal
-4. `FretboardOrchestrationService` → produkuje snapshoty
-5. `FretboardDisplayService` → czyta z snapshotu
-6. `FretboardNoteQueryService` → czyta z snapshotu
-7. `MarkerRoleService` → typ parametru
-8. Komponenty → usunięcie bezpośrednich przypisań
-9. Testy → aktualizacja
-
-## MVP
-
-- Wszystkie zmiany z powyższej tabeli wdrożone
-- `npm run build` succeeds
-- `npm test` succeeds (wszystkie testy związane z FretboardStateService przechodzą)
-- Żaden kod poza `FretboardStateService` nie mutuje `GuitarNote` properties bezpośrednio
-- `GuitarNote` jest immutable interface
-
-## Done when
-
-- `npm run build` succeeds
-- `npm test` succeeds
-- `FretboardStateService.currentSnapshot` jest `signal<FretboardSnapshot | null>()`
-- `applyHighlightedNotes()` przyjmuje opcjonalny `intervalMap` i produkuje snapshot
-- `computeIntervals()` w `FretboardOrchestrationService` jest czystą funkcją zwracającą `Map`
-- Wszystkie komponenty czytają stan z `currentSnapshot()` zamiast `notes`
-- Testy w `fretboard-state.service.spec.ts` używają snapshot API
-
-## Status
-
-DONE — zaimplementowane na branchu `refactor`, w pełni wdrożone w codebase.
+> **Stan na:** 2026-12-01 (po release v0.15.0)
+> Wszystkie zrealizowane itemy (P12, P17, P18, P19, P21, P31, P32, P33, P36, P39, P40) przeniesione do [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
-# P13: FretboardOrchestrationService — Pipeline with no seam
+## Architecture — Deepening opportunities
+
+### P13: FretboardOrchestrationService — Pipeline with no seam
 
 **Źródło:** Architecture Review Candidate 2 — [`plans/architecture-review-2026-09-10.md`](plans/architecture-review-2026-09-10.md)
 
@@ -106,7 +35,7 @@ OPEN
 
 ---
 
-# P14: PatternBuilderService — Duplicated pattern resolution
+### P14: PatternBuilderService — Duplicated pattern resolution
 
 **Źródło:** Architecture Review Candidate 3 — [`plans/architecture-review-2026-09-10.md`](plans/architecture-review-2026-09-10.md)
 
@@ -134,7 +63,7 @@ OPEN
 
 ---
 
-# P15: DomainService — Growing command handler surface
+### P15: DomainService — Growing command handler surface
 
 **Źródło:** Architecture Review Candidate 4 — [`plans/architecture-review-2026-09-10.md`](plans/architecture-review-2026-09-10.md)
 
@@ -162,7 +91,7 @@ OPEN
 
 ---
 
-# P16: FretboardDisplayService — Derived state from two sources
+### P16: FretboardDisplayService — Derived state from two sources
 
 **Źródło:** Architecture Review Candidate 5 — [`plans/architecture-review-2026-09-10.md`](plans/architecture-review-2026-09-10.md)
 
@@ -190,226 +119,9 @@ OPEN
 
 ---
 
-# P17: Frontend Integration — Auth, Credentials, Progress, Settings
+## Bugs & Fixes
 
-**Źródło:** Backend architecture plan — [`C:\code\Guitar-neck-app\guitar-neck-agent\plans\backend-architecture.md`](file:///C:/code/Guitar-neck-app/guitar-neck-agent/plans/backend-architecture.md)
-**Backend tickets:** [`C:\code\Guitar-neck-app\guitar-neck-agent\tickets.md`](file:///C:/code/Guitar-neck-app/guitar-neck-agent/tickets.md)
-**BE integration instructions:** [`C:\code\Guitar-neck-app\guitar-neck-agent\plans\frontend-integration-instructions.md`](file:///C:/code/Guitar-neck-app/guitar-neck-agent/plans/frontend-integration-instructions.md)
-**BE branch:** `persistant-be` (wypchnięte, wszystkie endpointy gotowe)
-
-## Motivation
-
-Backend (guitar-neck-agent) został rozbudowany o PostgreSQL + Drizzle ORM, auth (register/login/logout z HTTP-only cookie session), szyfrowane credentials OpenRouter per user (AES-GCM), lesson progress + exercise results, oraz persistent LangGraph checkpoints.
-
-Frontend (Angular) musi się zintegrować z nowymi endpointami. Obecnie `AgentApiService` ma hardcoded `http://localhost:3001/api/chat`, brak auth, brak UI do zarządzania kluczem OpenRouter, brak zapisu progresu lekcji.
-
-## Solution
-
-Dodać warstwę konta użytkownika do Angulara: auth flow, settings z kluczem OpenRouter, progress tracking. Wszystkie requesty do backendu z `credentials: 'include'`.
-
-## Pliki do zmiany / utworzenia
-
-### F1 — Konfiguracja globalna
-
-| Plik | Zmiana |
-|------|--------|
-| `src/environments/environment.ts` | Dodać `apiUrl: 'http://localhost:3001'` |
-| `src/environments/environment.prod.ts` | Dodać `apiUrl` (produkcyjny URL) |
-| `src/app/app.config.ts` | Dodać `withCredentials()` do `provideHttpClient` |
-| `src/app/app.routes.ts` | Dodać route dla login, register, settings |
-
-### F2 — Auth service + komponenty
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/auth/auth.service.ts` | **NOWY** — `login()`, `register()`, `logout()`, `getMe()`, `isLoggedIn` signal |
-| `src/app/auth/login/login.component.ts` | **NOWY** — formularz logowania |
-| `src/app/auth/login/login.component.html` | **NOWY** — email + password + submit |
-| `src/app/auth/register/register.component.ts` | **NOWY** — formularz rejestracji |
-| `src/app/auth/register/register.component.html` | **NOWY** — email + password + confirm + submit |
-
-### F3 — Settings / Credentials
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/settings/settings.component.ts` | **NOWY** — strona ustawień |
-| `src/app/settings/settings.component.html` | **NOWY** — formularz klucza OpenRouter + status |
-| `src/app/settings/credentials.service.ts` | **NOWY** — `saveKey()`, `getStatus()`, `deleteKey()` |
-
-### F4 — Progress tracking
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/services/progress.service.ts` | **NOWY** — `getProgress()`, `getLessonProgress()`, `updateLessonProgress()`, `saveExerciseResult()`, `getExerciseHistory()` |
-
-### F5 — AgentApiService refactor
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/services/agent-api.service.ts` | URL z `environment.apiUrl`, `credentials: 'include'`, dodać metody auth + credentials + progress |
-
-### F6 — Chat service update
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/chat/services/chat.service.ts` | `domainState` optional w body, `credentials: 'include'` |
-
-### F7 — Header / Navigation
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/header/header.component.ts` | Dodać user menu (login/logout/email/settings link) |
-| `src/app/header/header.component.html` | Dodać przyciski auth + settings |
-
-### F8 — Landing page update
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/landing-page/landing-page.component.ts` | Dodać login/register CTA |
-| `src/app/landing-page/landing-page.component.html` | Dodać linki do auth |
-
-## Kolejność implementacji
-
-1. **F1** — Konfiguracja: `environment.ts`, `app.config.ts`, `app.routes.ts`
-2. **F5** — `AgentApiService` refactor: URL z environment, `credentials: 'include'`
-3. **F6** — `ChatService` update: `domainState` optional
-4. **F2** — Auth: `auth.service.ts` + login/register komponenty
-5. **F7** — Header: user menu z login/logout
-6. **F8** — Landing page: auth CTA
-7. **F3** — Settings: `settings.component.ts` + `credentials.service.ts`
-8. **F4** — Progress: `progress.service.ts`
-
-## API Reference (z backendu)
-
-### Auth
-
-| Metoda | Endpoint | Body | Response |
-|--------|----------|------|----------|
-| `POST` | `/api/auth/register` | `{ email, password }` | `{ user: { id, email } }` |
-| `POST` | `/api/auth/login` | `{ email, password }` | `{ user: { id, email } }` |
-| `POST` | `/api/auth/logout` | — | `{ ok: true }` |
-| `GET` | `/api/me` | — | `{ user: { id, email } }` |
-
-### Credentials
-
-| Metoda | Endpoint | Body | Response |
-|--------|----------|------|----------|
-| `PUT` | `/api/credentials/openrouter` | `{ apiKey: string }` | `{ ok: true }` |
-| `GET` | `/api/credentials/openrouter/status` | — | `{ configured: boolean }` |
-| `DELETE` | `/api/credentials/openrouter` | — | `{ ok: true }` |
-
-### Progress
-
-| Metoda | Endpoint | Body | Response |
-|--------|----------|------|----------|
-| `GET` | `/api/progress` | — | `{ progress: LessonProgress[] }` |
-| `GET` | `/api/progress/:lessonId` | — | `{ progress: LessonProgress }` |
-| `PUT` | `/api/progress/:lessonId` | `{ status?, currentStep?, data? }` | `{ ok: true }` |
-| `POST` | `/api/progress/exercises/result` | `{ lessonId, exerciseId, result }` | `{ ok: true }` |
-| `GET` | `/api/progress/exercises/history` | `?limit=50` | `{ history: ExerciseResult[] }` |
-
-### Chat
-
-| Metoda | Endpoint | Body | Response |
-|--------|----------|------|----------|
-| `POST` | `/api/chat` | `{ type, threadId, text, domainState?, lessonMode }` | NDJSON stream |
-
-## Zasady
-
-1. **Wszystkie requesty** z `credentials: 'include'` (HTTP-only cookie auth)
-2. **Agent nie zapisuje do DB** — to Angular wysyła progress po `DomainCommand`
-3. **`domainState` optional** w chat body — backend używa domyślnego jeśli nie podany
-4. **`threadId` walidowany** — 403 jeśli thread innego usera
-5. **Klucz OpenRouter** nie jest zwracany z backendu — tylko `{ configured: boolean }`
-
-## MVP
-
-- User może się zarejestrować i zalogować
-- User może dodać klucz OpenRouter w settings
-- Chat działa z kluczem usera (nie globalnym)
-- `npm run build` succeeds
-- `npm test` succeeds
-
-## Done when
-
-- `AgentApiService` używa `environment.apiUrl` i `credentials: 'include'`
-- Login/register działają z backendem
-- Settings page pozwala zapisać/usunąć klucz OpenRouter
-- Chat działa po zalogowaniu z własnym kluczem
-- Header pokazuje email usera + logout
-- Progress jest wysyłany po każdej zmianie lekcji
-
-## Status
-
-DONE — w pełni zaimplementowane. Auth, login/register, settings z kluczem OpenRouter, progress tracking, header z user menu, landing page z CTA — wszystko działa z backendem przez `credentials: 'include'`.
-
----
-
-# P18: DomainService — Registry→switch + ExerciseService split
-
-**Źródło:** [`plans/domain-service-refactor-plan.md`](plans/domain-service-refactor-plan.md)
-
-## Motivation
-
-`DomainService` używał `Map<string, Handler>` z `registerCommandHandlers()`/`registerQueryHandlers()`, co wymuszało ręczne rzutowanie typów i generowało boilerplate. Dodatkowo logika exercise (start/submit/select/deselect) była w tym samym 550-linijkowym serwisie co widok gryfu.
-
-## Rozwiązanie
-
-1. **Registry → switch** (WDROŻONE) — `Map` + `register*Handlers()` zastąpione `switch (command.type)` w `execute()` i `query()`. TypeScript automatycznie zawęża typ w każdym case.
-2. **Split ExerciseService** (WDROŻONE) — logika exercise wydzielona do osobnego `ExerciseService`. DomainService tylko deleguje.
-3. **Testy ExerciseService** (DO ZROBIENIA) — brak testów jednostkowych dla `ExerciseService.startExercise()`, `submitExercise()`, `selectNote()`, `deselectNote()`.
-
-## Pliki
-
-- `src/app/domain/domain.service.ts` — switch + delegacja
-- `src/app/domain/exercise.service.ts` — NOWY, logika exercise
-- `src/app/domain/exercise.service.spec.ts` — NOWY, testy jednostkowe
-
-## Status
-
-DONE — wszystkie 3 kroki wdrożone.
-
-**Zrobione:**
-- Registry → switch — `Map` + `registerCommandHandlers()`/`registerQueryHandlers()` zastąpione `switch (command.type)` w `execute()` i `query()`; TypeScript zawęża typ w każdym case (`domain.service.ts`)
-- Split ExerciseService — logika exercise (`startExercise`, `submitExercise`, `selectNote`, `deselectNote`) wydzielona do `ExerciseService`; `DomainService` tylko deleguje przez `delegateExercise()`
-- Testy `exercise.service.spec.ts` — 19 testów pokrywających ścieżki success i error wszystkich 4 publicznych metod; pełny zestaw 345 testów przechodzi
-
----
-
-# P19: Vitest import cleanup — remove explicit imports from spec files
-
-**Źródło:** [`plans/fix-vitest-jasmine-inconsistency.md`](plans/fix-vitest-jasmine-inconsistency.md)
-
-## Motivation
-
-`tsconfig.spec.json` konfiguruje `vitest/globals`, co udostępnia `expect`, `describe`, `it`, `beforeEach`, `vi` globalnie bez importów. Mimo to 18 plików spec jawnie importuje te nazwy z `"vitest"`, a 7 plików używa `MockedObject<T>` zamiast `vi.Mocked<T>`.
-
-## Rozwiązanie
-
-1. **Usunięcie `@types/jasmine` i `jasmine-core`** (WDROŻONE) — usunięte z `package.json`
-2. **Usunięcie vitest importów z 18 plików spec** (DO ZROBIENIA) — każdy plik ma `import { beforeEach, describe, expect, it, vi } from "vitest"` do usunięcia
-3. **Zamiana `MockedObject<T>` na `vi.Mocked<T>`** (DO ZROBIENIA) — w 7 plikach
-4. **Aktualizacja AGENTS.md** (DO ZROBIENIA) — doprecyzowanie reguły o globals
-
-## Pliki do zmiany
-
-- 18 plików `*.spec.ts` — usuń import z vitest
-- 7 plików `*.spec.ts` — `MockedObject<T>` → `vi.Mocked<T>`
-- `AGENTS.md` — aktualizacja reguły
-
-## Status
-
-DONE — zrealizowane na branchu `feature/P19-vitest-cleanup`.
-
-**Zrobione:**
-- Usunięto `import { describe, expect, it } from "vitest"` z `src/app/chat/services/helpers.spec.ts`
-- Zachowano `import type { MockedObject } from "vitest"` w 7 plikach — `vi.Mocked<T>` jest niepoprawny, ponieważ `vi` to runtime'owy global, a nie przestrzeń nazw typów TypeScript
-- Zaktualizowano `AGENTS.md` z regułą: globals dotyczą funkcji testowych (`describe`, `it`, `expect`, `vi`), ale typy (`MockedObject`) wymagają jawnego importu
-- Wszystkie 316 testów przechodzi, build Angulara OK
-
----
-
-# P20: enabledStrings — brak walidacji w selectNote i UI
+### P20: enabledStrings — brak walidacji w selectNote i UI
 
 **Źródło:** [`plans/ai-teacher-e2e-report.md`](plans/ai-teacher-e2e-report.md) — Issues 4 i 5
 **Plan implementacji:** [`plans/fix-enabledstrings-bugs.md`](plans/fix-enabledstrings-bugs.md)
@@ -444,58 +156,7 @@ OPEN
 
 ---
 
-# P21: Renderowanie Markdown w wiadomościach AI
-
-**Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 2
-
-## Motivation
-
-Wiadomości AI w lekcji i wyniku ćwiczenia wyświetlają surowy Markdown: `**` dla pogrubienia, backticki dla kodu inline, listy jako `- ` na początku linii. Treść wygląda jak uszkodzona, utrudnia skanowanie instrukcji i obniża zaufanie do nauczyciela. Szczególnie dotyka początkujących, dla których treść zawiera nowe terminy.
-
-## Solution
-
-Dodać renderowanie Markdown po stronie frontendu (Angular) przed wyświetleniem wiadomości. Użyć lekkiego parsera (regex/własny) zamiast pełnej biblioteki — obsługiwane elementy: `**bold**`, `` `code` ``, listy `- ` / `1. `, nagłówki `## `, akapity. Backend nie wymaga zmian — wysyła Markdown jak dotychczas, frontend renderuje.
-
-## Pliki do zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/chat/chat.component.ts` | Dodać `renderMarkdown()` pipe w template — zamiana `msg.text` na renderowany HTML zamiast surowego tekstu |
-| `src/app/chat/chat.component.ts` | Dodać klasę CSS dla wyrenderowanych treści (`.markdown-content`) |
-| `src/app/chat/chat.component.scss` | Style dla wyrenderowanego Markdown: bold, code, listy, akapity |
-| `src/app/chat/models/chat-message.ts` | Opcjonalnie: dodać `renderedText?: string` jeśli cachowanie potrzebne |
-| `src/app/chat/services/helpers.ts` | Dodać czystą funkcję `renderMarkdown(text: string): string` |
-
-## Kolejność implementacji
-
-1. Dodać `renderMarkdown()` w `helpers.ts` — regex dla bold, code inline, list, nagłówków, akapitów
-2. Zastosować w `chat.component.ts` template — `@if` / metoda zamieniająca tekst przed wyświetleniem
-3. Dodać style CSS dla `.markdown-content`
-4. Testy: `helpers.spec.ts` — przypadki dla każdego elementu Markdown, w tym zagnieżdżenia i krawędzie
-
-## MVP
-
-- `**bold**` → `<strong>bold</strong>`
-- `` `code` `` → `<code>code</code>`
-- `- lista` → `<ul><li>lista</li></ul>`
-- `## Nagłówek` → `<h3>Nagłówek</h3>` (zwiększony margines)
-- Bezpieczne renderowanie — brak XSS (escapowanie HTML w treści)
-- `npm test` succeeds
-
-## Done when
-
-- Wiadomości AI w lekcji i wyniku ćwiczenia nie pokazują surowych znaczników Markdown
-- Bold, code inline, listy i nagłówki są renderowane semantycznie
-- Długie linie są łamane (word-break)
-- Testy pokrywają wszystkie obsługiwane elementy
-
-## Status
-
-DONE — zaimplementowane w kodzie od v0.14.0. `renderMarkdown()` w [`helpers.ts`](src/app/chat/services/helpers.ts:10), użyte w [`chat.component.ts`](src/app/chat/chat.component.ts:113) jako `renderText`, style CSS `.markdown-content` obecne. BACKLOG nie był aktualizowany.
-
----
-
-# P22: Wynik ćwiczenia na gryfie
+### P22: Wynik ćwiczenia na gryfie
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 3
 **Plan implementacji:** [`plans/exercise-result-on-fretboard.md`](plans/exercise-result-on-fretboard.md)
@@ -516,7 +177,9 @@ OPEN
 
 ---
 
-# P23: Bezpośrednie wejście do gryfu ze strony głównej
+## UX & UI
+
+### P23: Bezpośrednie wejście do gryfu ze strony głównej
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 4
 
@@ -524,9 +187,11 @@ OPEN
 
 Pierwszy ekran na wszystkich rozmiarach eksponuje hero, opis produktu i logowanie/rejestrację; gryf jest poza widokiem. Karty funkcji są klikalne i przekierowują do `/app?action=...`, ale żadna nie jest jednoznacznym przyciskiem „Otwórz gryf / Wypróbuj bez rejestracji". Nowy użytkownik nie widzi od razu kluczowego narzędzia i może odczytać konto jako warunek rozpoczęcia nauki.
 
+Dodatkowo: linki w `.features__grid` kierują przez flow wymagający logowania — to niespójne z założeniem, że podstawowe funkcje gryfu nie wymagają logowania.
+
 ## Solution
 
-Dodać wyraźny, bezrejestracyjny punkt wejścia do gryfu na stronie głównej. Dodać mały, rzeczywisty podgląd gryfu (lub statyczną grafikę) już na hero. Zachować istniejące karty funkcji i lekcje.
+Dodać wyraźny, bezrejestracyjny punkt wejścia do gryfu na stronie głównej. Dodać mały, rzeczywisty podgląd gryfu (lub statyczną grafikę) już na hero. Zachować istniejące karty funkcji i lekcje. Poprawić routing/guards dla linków z landing page.
 
 ## Pliki do zmiany
 
@@ -543,12 +208,14 @@ Dodać wyraźny, bezrejestracyjny punkt wejścia do gryfu na stronie głównej. 
 2. Dodać przycisk „Wypróbuj gryf" w hero, nad `Create Account` / `Sign In`
 3. Dodać miniaturę gryfu (SVG lub screenshot) obok/poniżej CTA
 4. Style: wyróżnić nowy CTA kolorem akcentu
+5. Sprawdzić routing/guards dla linków `.features__grid`
 
 ## MVP
 
 - Niezalogowany użytkownik może kliknąć „Wypróbuj gryf" i wejść do `/app`
 - Gryf jest widoczny (pusty, z neutralnymi markerami)
 - Auth CTA pozostają dostępne, ale nie blokują dostępu
+- Linki w `.features__grid` nie wymagają logowania dla podstawowych funkcji
 
 ## Done when
 
@@ -562,7 +229,7 @@ OPEN
 
 ---
 
-# P24: Ujednolicenie języka interfejsu na polski
+### P24: Ujednolicenie języka interfejsu na polski
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 6
 
@@ -613,7 +280,7 @@ OPEN
 
 ---
 
-# P25: Czytelność markerów i dostępność legendy
+### P25: Czytelność markerów i dostępność legendy
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 5
 
@@ -621,9 +288,11 @@ OPEN
 
 Puste markery w początkowym `/app` są ciemnoszare na ciemnym gryfie i słabo widoczne. Po aktywacji kolorowe kropki mają litery nut, podczas gdy legenda opisuje stopnie interwałowe. Legenda jest długa i na mobile ucieka poza ekran. Kolor bez stale dostępnego klucza nie wyjaśnia funkcji, a sama barwa nie jest niezawodnym rozróżnieniem dla osób z zaburzeniami widzenia barw.
 
+Tryby markerów inne niż `interval-colors` (`note-names`, `neutral-dots`) wyglądają słabo — proste białe kropki bez dopracowanej stylistyki.
+
 ## Solution
 
-Podnieść kontrast neutralnych kropek. Dodać redundantne cechy markerów (kształt, obwódka, tooltip). Utrzymać legendę blisko gryfu i w obrębie viewportu. Pokazać wybrany wzór/root w nagłówku widoku.
+Podnieść kontrast neutralnych kropek. Dodać redundantne cechy markerów (kształt, obwódka, tooltip). Utrzymać legendę blisko gryfu i w obrębie viewportu. Pokazać wybrany wzór/root w nagłówku widoku. Poprawić wygląd `note-names` i `neutral-dots`.
 
 ## Pliki do zmiany
 
@@ -642,6 +311,7 @@ Podnieść kontrast neutralnych kropek. Dodać redundantne cechy markerów (kszt
 2. Dodać tooltip z nazwą nuty i interwału do markerów
 3. Dodać redundantne kodowanie (kształt/obwódka) w `MarkerRoleService`
 4. Ustawić legendę jako sticky w obrębie viewportu
+5. Poprawić wygląd `note-names` i `neutral-dots`
 
 ## MVP
 
@@ -649,6 +319,7 @@ Podnieść kontrast neutralnych kropek. Dodać redundantne cechy markerów (kszt
 - Każdy marker ma tooltip z nazwą nuty i interwału
 - Legenda jest widoczna bez przewijania (sticky)
 - Markery mają redundantne kodowanie (nie tylko kolor)
+- Tryby `note-names` i `neutral-dots` wyglądają dopracowanie
 
 ## Done when
 
@@ -663,7 +334,7 @@ OPEN
 
 ---
 
-# P26: Lekcja jako sekwencja — wydzielenie zadania od historii rozmowy
+### P26: Lekcja jako sekwencja — wydzielenie zadania od historii rozmowy
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 9
 **Plan implementacji:** [`plans/lesson-sequence-redesign.md`](plans/lesson-sequence-redesign.md)
@@ -672,9 +343,11 @@ OPEN
 
 Odpowiedź nauczyciela, prośba użytkownika i aktywne zadanie występują jako kolejne długie dymki w czacie. Prompt pozostaje na dole, a akcja „Sprawdź" przenosi się nad gryf. Uczący się nie zawsze wie, czy ma czytać, klikać nuty, czy już odpowiadać w czacie. Instrukcja ćwiczenia ginie w historii wiadomości.
 
+Dodatkowo: przycisk `Sprawdź` nie wyróżnia się wizualnie jako primary CTA.
+
 ## Solution
 
-Wizualnie wydzielić bieżące zadanie (krótkie polecenie i status), zostawiając historię wyjaśnień w czacie. Dodać jasny postęp lekcji oraz jeden kontekstowy następny krok. Wymaga zmian zarówno we frontendzie (UI lekcji) jak i backendzie (struktura odpowiedzi AI).
+Wizualnie wydzielić bieżące zadanie (krótkie polecenie i status), zostawiając historię wyjaśnień w czacie. Dodać jasny postęp lekcji oraz jeden kontekstowy następny krok. Przycisk `Sprawdź` powinien być wyraźnym primary CTA. Wymaga zmian zarówno we frontendzie (UI lekcji) jak i backendzie (struktura odpowiedzi AI).
 
 Szczegółowy plan: [`plans/lesson-sequence-redesign.md`](plans/lesson-sequence-redesign.md)
 
@@ -684,7 +357,7 @@ OPEN
 
 ---
 
-# P27: Spójność wizualna formularzy auth
+### P27: Spójność wizualna formularzy auth
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 8
 
@@ -732,7 +405,7 @@ OPEN
 
 ---
 
-# P28: Wykorzystanie powierzchni czatu na desktopie
+### P28: Wykorzystanie powierzchni czatu na desktopie
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 7
 
@@ -776,7 +449,7 @@ OPEN
 
 ---
 
-# P29: Porządkowanie typografii i hierarchii
+### P29: Porządkowanie typografii i hierarchii
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 10
 
@@ -823,135 +496,30 @@ OPEN
 
 ---
 
-# P31: Angular NG0955 — duplikaty kluczy w `track` wyrażeniach `@for`
+### P30: Mobile redesign — responsywny układ gryfu i paneli
 
-**Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — B1
-
-## Motivation
-
-Angular emituje `NG0955` warnings ponieważ `@for` loops w template używają `track` wyrażeń produkujących duplikaty kluczy. Dwa przypadki:
-1. Numery interwałów (1–7 + oktawa 1): `[1, 2, 3, 4, 5, 6, 7, 1]` — klucz `"1"` pojawia się dwa razy
-2. Litery kroków (W, W, H, W, W, W, H): klucze `"W"` i `"H"` są zduplikowane
-
-Angular fallbackuje do `track by identity`, co powoduje pełną rekreację DOM przy każdej zmianie — problem wydajnościowy i potencjalny flicker UI.
-
-## Solution
-
-Zastąpić `track` wyrażenia unikalnymi kluczami — użyć `track $index` lub kompozytowych kluczy tam, gdzie wartości się powtarzają.
-
-## Pliki do zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/pattern-display/pattern-display.component.html` | `track interval` → `track $index` (lub kompozytowy klucz) dla listy interwałów |
-| `src/app/pattern-display/pattern-display.component.html` | `track step` → `track $index` dla listy kroków |
-
-## Kolejność implementacji
-
-1. Zidentyfikować wszystkie `@for` z `track` na wartościach które mogą się powtarzać
-2. Zmienić na `track $index` tam gdzie kolejność jest stabilna
-3. Sprawdzić konsolę — brak `NG0955`
-
-## MVP
-
-- Brak `NG0955` w konsoli przy każdej zmianie widoku
-- `npm test` succeeds
-
-## Done when
-
-- `@for` loops w pattern-display używają unikalnych kluczy `track`
-- Brak warningów `NG0955` w konsoli
-- `npm test` succeeds
-
-## Status
-
-DONE — wszystkie `@for` w [`pattern-display.component.html`](src/app/pattern-display/pattern-display.component.html) używają `track $index` (linie 13, 20, 40, 46, 62, 68, 76). BACKLOG nie był aktualizowany.
-
----
-
-# P32: Angular NG0956 — nieefektywne `track by identity` w lekcji
-
-**Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — B2
+**Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 1
+**Plan implementacji:** [`plans/mobile-redesign.md`](plans/mobile-redesign.md)
 
 ## Motivation
 
-W trybie lekcji Angular emituje `NG0956` warning — `track by identity` powoduje rekreację całej kolekcji (rozmiar 1) przy każdej zmianie. To niepotrzebna operacja DOM.
+Na 390 px szerokości pasek wyboru skali/akordu nie mieści się w widoku, gryf pokazuje tylko część progów, a użytkownik musi jednocześnie przewijać stronę pionowo i elementy poziomo. Przy relacji dochodzą ucięta legenda i obok siebie dwie kolumny szczegółów, z których druga wypada poza ekran. Nauka wymaga widzieć nuty i ich relacje przestrzenne — niewidoczny fragment gryfu utrudnia ćwiczenie.
 
 ## Solution
 
-Dodać `track` wyrażenie z unikalnym kluczem do `@for` w template lekcji. Użyć `track $index` lub `track msg` (jeśli ChatMessage ma unikalne ID).
+Na wąskim ekranie składać wybór w krótkie, zawijane sekcje lub kompaktowy pasek. Pokazywać jawny zakres widocznych progów i proste sterowanie przesuwaniem gryfu. Szczegóły porównania układać w pionie, legendę zawijać albo udostępniać jako czytelny panel dostępny przy gryfie. Nie zmniejszać gryfu do nieczytelnych markerów.
 
-## Pliki do zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/chat/chat.component.html` | Dodać `track $index` do `@for` loop wiadomości |
-| Ewentualnie inne template z `@for` na kolekcjach rozmiaru 1 |
-
-## Kolejność implementacji
-
-1. Dodać `track $index` do `@for (msg of chatService.messages(); track msg)`
-2. Sprawdzić konsolę — brak `NG0956`
-
-## MVP
-
-- Brak `NG0956` w konsoli przy zmianie kroku lekcji
-- `npm test` succeeds
-
-## Done when
-
-- `@for` w chat.component.html ma unikalny `track`
-- Brak warningów `NG0956` w konsoli
-- `npm test` succeeds
+Szczegółowy plan: [`plans/mobile-redesign.md`](plans/mobile-redesign.md)
 
 ## Status
 
-DONE — chat component w [`chat.component.ts`](src/app/chat/chat.component.ts:15) używa `track $index`. BACKLOG nie był aktualizowany.
+OPEN
 
 ---
 
-# P33: Brakujące favicon.ico (404)
+## QA & Testing
 
-**Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — B3
-
-## Motivation
-
-Aplikacja zwraca HTTP 404 dla `/favicon.ico`. Plik `public/favicon.ico` istnieje w projekcie, ale nie jest serwowany przez dev server.
-
-## Solution
-
-Sprawdzić konfigurację `angular.json` — upewnić się że `public/favicon.ico` jest kopiowane do outputu. Dodać referencję w `index.html` jeśli brak.
-
-## Pliki do zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `angular.json` | Sprawdzić `assets` config — dodać `public/favicon.ico` jeśli brak |
-| `src/index.html` | Dodać `<link rel="icon" type="image/x-icon" href="/favicon.ico">` jeśli brak |
-
-## Kolejność implementacji
-
-1. Sprawdzić `angular.json` — czy `public/` jest w `assets`
-2. Sprawdzić `src/index.html` — czy jest link do favicon
-3. Dodać brakujące konfiguracje
-
-## MVP
-
-- Brak 404 dla `/favicon.ico`
-- Favicon widoczny w karcie przeglądarki
-
-## Done when
-
-- `GET /favicon.ico` zwraca 200
-- `npm test` succeeds
-
-## Status
-
-DONE — plik `public/favicon.ico` istnieje, `angular.json` zawiera `public/` w assets, `index.html` ma `<link rel="icon">`. Build produkcyjny kopiuje favicon do outputu. HTTP 200 na produkcji. BACKLOG nie był aktualizowany.
-
----
-
-# P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)
+### P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)
 
 **Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — UX1
 
@@ -993,7 +561,7 @@ OPEN
 
 ---
 
-# P35: Przycisk "Wyślij" wyłączony przy starcie lekcji
+### P35: Przycisk "Wyślij" wyłączony przy starcie lekcji
 
 **Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — UX2
 
@@ -1034,49 +602,7 @@ OPEN
 
 ---
 
-# P36: Brak wizualnego feedbacku przy klikaniu nut w trybie show
-
-**Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — UX3
-
-## Motivation
-
-W domyślnym trybie "show" (nie exercise mode) kliknięcie na gryfie nie daje żadnego feedbacku — brak highlightu, tooltipa, dźwięku. Kropki mają `cursor: pointer` i `(click)` handler, ale kliknięcie nie zmienia stanu.
-
-## Solution
-
-Usunąć `cursor: pointer` i `(click)` handler w trybie show (gdy `!exerciseMode`), albo dodać feedback: tooltip z nazwą nuty i interwału.
-
-## Pliki do zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/freatboard/freatboard.component.html` | Dodać warunek: `(click)` tylko gdy `exerciseMode`; tooltip zawsze |
-| `src/app/freatboard/freatboard.component.ts` | Dodać tooltip/logikę: pokaż nazwę nuty i interwał na hover/click |
-
-## Kolejność implementacji
-
-1. Dodać tooltip z nazwą nuty i interwału do wszystkich markerów (nie tylko exercise mode)
-2. Usunąć `cursor: pointer` gdy `!exerciseMode` (lub zostawić jeśli tooltip jest wystarczającym feedbackiem)
-
-## MVP
-
-- Kliknięcie nuty w trybie show pokazuje tooltip z nazwą nuty i interwału
-- Lub: kursor nie wskazuje że element jest klikalny
-
-## Done when
-
-- Tooltip działa na wszystkich markerach (show i exercise mode)
-- `npm test` succeeds
-
-## Status
-
-DONE — zaimplementowane w v0.15.0. Usunięto `cursor: pointer` z `.fretboard__selected` i `.fretboard__dot--exercise-hidden` w CSS. Dodano klasę `.fretboard__dot--non-interactive` z `cursor: default`, stosowaną warunkowo gdy `!exerciseMode()`. `cursor: pointer` tylko w exercise mode (`.fretboard__dot--exercise-selected`).
-
----
-
----
-
-# P38: Nieobserwowalne requesty sieciowe podczas AI Chat
+### P38: Nieobserwowalne requesty sieciowe podczas AI Chat
 
 **Źródło:** [`test-results/qa-crash-test-report.md`](test-results/qa-crash-test-report.md) — P2
 
@@ -1118,20 +644,24 @@ OPEN
 
 ---
 
-# P30: Mobile redesign — responsywny układ gryfu i paneli
+## Nowe itemy (dodane 2026-12-01)
 
-**Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 1
-**Plan implementacji:** [`plans/mobile-redesign.md`](plans/mobile-redesign.md)
+### P41: Utrata stanu lekcji po refreshie
+
+**Źródło:** [`plans/qa-crash-test-report-phase2.md`](plans/qa-crash-test-report-phase2.md) — F1 (CRITICAL)
+**Priorytet:** CRITICAL
 
 ## Motivation
 
-Na 390 px szerokości pasek wyboru skali/akordu nie mieści się w widoku, gryf pokazuje tylko część progów, a użytkownik musi jednocześnie przewijać stronę pionowo i elementy poziomo. Przy relacji dochodzą ucięta legenda i obok siebie dwie kolumny szczegółów, z których druga wypada poza ekran. Nauka wymaga widzieć nuty i ich relacje przestrzenne — niewidoczny fragment gryfu utrudnia ćwiczenie.
+Po odświeżeniu strony `/app?lesson=interwaly` aplikacja wraca do wątku/conversation, ale nie odtwarza poprawnie całego stanu Lesson/AI Mode. Historia rozmowy może wrócić, ale aktywny stan ćwiczenia już nie. Zamiast treści lekcji pojawia się tylko znak "|" w obszarze lekcji, a przycisk "Wyślij" staje się disabled.
 
-## Solution
+## Do przeanalizowania
 
-Na wąskim ekranie składać wybór w krótkie, zawijane sekcje lub kompaktowy pasek. Pokazywać jawny zakres widocznych progów i proste sterowanie przesuwaniem gryfu. Szczegóły porównania układać w pionie, legendę zawijać albo udostępniać jako czytelny panel dostępny przy gryfie. Nie zmniejszać gryfu do nieczytelnych markerów.
-
-Szczegółowy plan: [`plans/mobile-redesign.md`](plans/mobile-redesign.md)
+- Co należy persystować (conversation state vs exercise state)
+- Aktualny tool/view state
+- Aktywny krok lekcji
+- Sposób odtwarzania stanu po refreshie
+- Nie zakładać, że sama historia chatu wystarczy do rekonstrukcji UI
 
 ## Status
 
@@ -1139,110 +669,296 @@ OPEN
 
 ---
 
-# P39: Brakujące enharmoniczne odpowiedniki w CHROMA_MAP — nuty z podwójnymi znakami nie mają koloru interwału
+### P42: Ukryć metronom (nie usuwać kodu)
 
-**Źródło:** Debug session 2026-10-06
+**Źródło:** Testowanie 2026-12-01
 
 ## Motivation
 
-`CHROMA_MAP` w [`src/app/shared/note-utils.ts`](src/app/shared/note-utils.ts) nie zawiera wszystkich enharmonicznych odpowiedników nut. Gdy Tonal.js zwraca nuty z podwójnymi znakami chromatycznymi (np. 'E#' dla C# dur, 'B#' dla F# dur), `noteToChroma()` zwraca -1, co powoduje że `intervalBetween()` w [`src/app/services/tonal-facade.service.ts`](src/app/services/tonal-facade.service.ts) zwraca pusty string. W efekcie `mapInterval('')` zwraca '' i nuta nie dostaje koloru interwału.
-
-## Dotknięte skale
-
-| Skala | Nuty bez koloru |
-|-------|-----------------|
-| C# dur | F (E#), C (B#) |
-| F# dur | F (E#) |
-| D# dur | F, C, G, D (E#, A#, D#, G# → podwójne krzyżyki) |
-| Wszystkie skale z ♯♯/♭♭ | Zależnie od ilości znaków |
-
-W akordach problem jest mniej widoczny bo mają mniej nut.
-
-## Rozwiązanie
-
-Dodać brakujące wpisy do `CHROMA_MAP` w [`src/app/shared/note-utils.ts`](src/app/shared/note-utils.ts):
-
-- `'E#'` → 4 (enharmoniczny F)
-- `'B#'` → 11 (enharmoniczny C)
-- `'F##'` → 6 (enharmoniczny G)
-- `'C##'` → 0 (enharmoniczny D)
-- `'G##'` → 8 (enharmoniczny A)
-- `'D##'` → 2 (enharmoniczny E)
-- `'A##'` → 10 (enharmoniczny B)
-- `'E##'` → 4 (enharmoniczny F## → G)
-- `'B##'` → 11 (enharmoniczny C## → D)
-- Oraz odpowiedniki z podwójnymi bemolami: `'Fbb'`, `'Cbb'`, `'Gbb'`, `'Dbb'`, `'Abb'`, `'Ebb'`, `'Bbb'`
+Metronom na obecnym etapie nie pasuje do ekranu `/app`. Decyzja robocza: chwilowo ukryć, nie usuwać kodu ani funkcjonalności.
 
 ## Pliki do zmiany
 
 | Plik | Zmiana |
 |------|--------|
-| `src/app/shared/note-utils.ts` | Dodać brakujące wpisy do `CHROMA_MAP` |
+| `src/app/app-page/app-page.component.html` | Ukryć kontener metronomu (np. `*ngIf` lub CSS `display: none`) |
+| `src/app/app-page/app-page.component.scss` | Ewentualne style dla ukrycia |
+
+## Status
+
+OPEN
+
+---
+
+### P43: Cowboy chords — niekompletna lista + barre viz
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Lista `Shape > Cowboy` nie obejmuje pełnego zestawu podstawowych akordów otwartych. Osobny temat: sposób wizualizacji barre chords na gryfie/diagramie.
+
+## Do zrobienia
+
+- Audyt obecnych kształtów w [`guitar-shapes.ts`](src/app/shared/model/guitar-shapes.ts)
+- Ustalenie pełnej listy open chords
+- Implementacja brakujących kształtów
+- Design wizualizacji barre (np. linia przez próg, oznaczenie "barre" na diagramie)
+
+## Status
+
+OPEN
+
+---
+
+### P44: `.bottom-panel__scale-info` — redesign/analiza UX
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Sekcja `.bottom-panel__scale-info` jest obecnie chaotyczna i wymaga przeorganizowania. Problem nie dotyczy tylko stylowania — nie jest jasne:
+- jakie informacje powinny być tam stale
+- jakie zależą od aktualnego trybu
+- co powinno się dziać, gdy nie ma aktywnej skali/akordu
+
+Dodatkowo: w trybie lekcji panel pozostaje pusty gdy treść nie jest związana ze skalą/akordem/compare mode.
+
+## Do osobnej analizy UX
+
+Wymaga decyzji: panel dynamiczny zależny od kontekstu, ukrywanie nieużywanych sekcji, albo przebudowa całego bottom workspace.
+
+## Status
+
+OPEN
+
+---
+
+### P45: Brak przejścia z `/app` do lekcji + bug czyszczenia stanu
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Z poziomu `/app` nie ma bezpośredniego wejścia do Lesson Mode. Obecny flow: `/app` → strona główna → lekcja.
+
+Dodatkowy bug: po wejściu do lekcji `.bottom-panel__scale-info` może zachować wartości z wcześniejszego stanu `/app`. Powinno nastąpić poprawne wyczyszczenie lub przełączenie kontekstu widoku.
+
+## Do zrobienia
+
+- Dodać sensowne wejście do lekcji bez konieczności wracania na landing page
+- Fix: czyścić `.bottom-panel__scale-info` przy starcie lekcji
+
+## Status
+
+OPEN
+
+---
+
+### P46: `Wyczyść widok` w outputcie modela
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Akcja `Wyczyść widok` nie powinna automatycznie pojawiać się w outputcie modelu jako klikalna sugestia. Należy uwzględnić rozdzielenie:
+- internal tool calls (nie pokazywać jako sugestie)
+- UI actions (pokazywać jako przyciski)
+- user-facing suggestions (pokazywać jako klikalne chipy)
+
+## Status
+
+OPEN
+
+---
+
+### P47: Feedback podczas generowania odpowiedzi AI
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Chat sprawia wrażenie mało responsywnego. Agent zaczyna pracę, pojawiają się czasem tool links/actions, ale właściwy tekst pojawia się dopiero po dłuższym czasie. Użytkownik nie widzi czytelnie, na jakim etapie jest odpowiedź.
+
+## Do przeanalizowania
+
+- Streaming odpowiedzi
+- Statusy typu `thinking / using tool / generating`
+- Skeleton/loading state
+- Sposób prezentacji tool calls
+- Kolejność renderowania tool results vs tekstu
+
+## Status
+
+OPEN
+
+---
+
+### P48: Research — lepszy komponent/framework do chat UI
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Sprawdzić dostępne rozwiązania, zanim będziemy dalej rozwijać własny chat UI.
+
+## Do researchu
+
+- Gotowe frontendy/komponenty LangChain
+- Rozwiązania Angular-compatible
+- Nowe biblioteki Angular AI/chat
+- Materiały Manfreda Steyera (Angular + AI)
+- Możliwość streamingu z obecnego backendu Node/agent
+- Rozwiązania obsługujące tool calls i structured output
+
+Cel: nie budować ręcznie infrastruktury UI chatu, jeśli istnieje dojrzałe rozwiązanie pasujące do Angulara i obecnego backendu.
+
+## Status
+
+OPEN
+
+---
+
+### P49: `Practice ideas` — decyzja o przyszłości
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Sekcja `PracticePrompts` może być redundantna po wprowadzeniu Lesson Mode. Do decyzji:
+- usunąć
+- zostawić jako niezależne szybkie sugestie
+- albo włączyć jej treść do lekcji/praktyki
+
+Na razie nie usuwać bez decyzji UX/product.
+
+## Status
+
+OPEN
+
+---
+
+### P50: Dwie ścieżki zmiany hasła — decyzja UX
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Obecnie istnieją dwa miejsca związane ze zmianą hasła:
+- `/change-password` — dedykowana strona (guarded)
+- Settings → sekcja "Zmień hasło"
+
+Do sprawdzenia: czy oba są potrzebne, czy mają różne znaczenie, czy należy je połączyć w jeden spójny flow.
+
+## Status
+
+OPEN
+
+---
+
+### P51: Puste miejsce obok metronomu — layout
+
+**Źródło:** Testowanie 2026-12-01
+
+## Motivation
+
+Po wejściu do aplikacji część obszaru obok metronomu pozostaje pusta. Do rozwiązania: albo sensownie zagospodarować ten obszar, albo nie renderować pustego kontenera w DOM.
+
+## Status
+
+OPEN
+
+---
+
+### P52: Migracja API services z `firstValueFrom` + Promises na Observable + Signals
+
+**Źródło:** Debug session 2026-12-01 — `withFetch()` + `firstValueFrom` powoduje zawieszenie UI przy `POST /api/auth/forgot-password`
+
+## Motivation
+
+System używa Signals (`signal<T>()`) jako podstawowego mechanizmu stanu, ale warstwa API używa `firstValueFrom` z RxJS do konwersji Observable → Promise. To tworzy mieszankę paradygmatów, która powoduje problemy z detekcją zmian w Angular `OnPush`:
+
+1. `HttpClient` z `withFetch()` używa `fetch` API, które nie jest zintegrowane ze strefami Angulara
+2. `firstValueFrom` konwertuje Observable na Promise
+3. Gdy Promise się resolvuje, Angular nie wykrywa zmiany stanu komponentu
+4. UI nie odświeża się — przycisk wisi w "Wysyłanie..." mimo że `this.sent = true` zostało ustawione
+
+## Rozwiązanie
+
+Przepisać warstwę API i komponenty na spójny model Signals:
+
+1. **API services** — zwracają `Observable<T>` zamiast `Promise<T>` (usunąć `firstValueFrom`)
+2. **Consuming services** — używają `toSignal()` lub `.subscribe()` do konsumpcji Observable
+3. **Komponenty** — używają `signal<T>()` zamiast plain properties dla stanu UI
+
+## Pliki do zmiany
+
+### Faza 1: API Services (usunąć `firstValueFrom`, zwracać Observable)
+
+| Plik | Metoda | Obecnie | Docelowo |
+|------|--------|---------|----------|
+| `src/app/services/auth-api.service.ts` | `register()` | `Promise<UserResponse>` | `Observable<UserResponse>` |
+| `src/app/services/auth-api.service.ts` | `login()` | `Promise<UserResponse>` | `Observable<UserResponse>` |
+| `src/app/services/auth-api.service.ts` | `logout()` | `Promise<void>` | `Observable<void>` |
+| `src/app/services/auth-api.service.ts` | `getMe()` | `Promise<UserResponse \| null>` | `Observable<UserResponse \| null>` |
+| `src/app/services/auth-api.service.ts` | `changePassword()` | `Promise<OkResponse>` | `Observable<OkResponse>` |
+| `src/app/services/auth-api.service.ts` | `requestPasswordReset()` | `Promise<OkResponse>` | `Observable<OkResponse>` |
+| `src/app/services/auth-api.service.ts` | `resetPassword()` | `Promise<OkResponse>` | `Observable<OkResponse>` |
+| `src/app/services/credentials-api.service.ts` | `saveOpenRouterKey()` | `Promise<void>` | `Observable<void>` |
+| `src/app/services/credentials-api.service.ts` | `getOpenRouterStatus()` | `Promise<CredentialsStatus>` | `Observable<CredentialsStatus>` |
+| `src/app/services/credentials-api.service.ts` | `deleteOpenRouterKey()` | `Promise<void>` | `Observable<void>` |
+| `src/app/services/progress-api.service.ts` | `getProgress()` | `Promise<...>` | `Observable<...>` |
+| `src/app/services/progress-api.service.ts` | `getLessonProgress()` | `Promise<...>` | `Observable<...>` |
+| `src/app/services/progress-api.service.ts` | `updateLessonProgress()` | `Promise<void>` | `Observable<void>` |
+| `src/app/services/progress-api.service.ts` | `saveExerciseResult()` | `Promise<void>` | `Observable<void>` |
+| `src/app/services/progress-api.service.ts` | `getExerciseHistory()` | `Promise<...>` | `Observable<...>` |
+
+### Faza 2: Consuming Services (przepisać na Signals)
+
+| Plik | Zmiana |
+|------|--------|
+| `src/app/auth/auth.service.ts` | `register/login/logout/checkSession` → subskrybują Observable; `loading` signal już jest, dodać `result` signal |
+| `src/app/services/progress.service.ts` | Wszystkie metody → subskrybują Observable zamiast `await` |
+
+### Faza 3: Komponenty (Signals zamiast plain properties)
+
+| Plik | Zmiana |
+|------|--------|
+| `src/app/auth/forgot-password/forgot-password.component.ts` | `sent`, `sending`, `error` → `signal()`; `onSubmit()` → subskrybuje Observable |
+| `src/app/auth/login/login.component.ts` | Stan formularza → `signal()` |
+| `src/app/auth/register/register.component.ts` | Stan formularza → `signal()` |
+| `src/app/auth/change-password/change-password.component.ts` | Stan formularza → `signal()` |
+| `src/app/auth/reset-password/reset-password.component.ts` | Stan formularza → `signal()` |
+| `src/app/settings/settings.component.ts` | Stan formularza → `signal()` |
+
+### Faza 4: Testy (aktualizacja)
+
+| Plik | Zmiana |
+|------|--------|
+| Wszystkie `*.spec.ts` dla powyższych | Mocki Observable zamiast Promise; asercje na Signal zamiast plain properties |
 
 ## Kolejność implementacji
 
-1. Dodać brakujące wpisy do `CHROMA_MAP`
-2. Zweryfikować że `noteToChroma('E#')` zwraca 4, a `noteToChroma('B#')` zwraca 11
-3. Sprawdzić czy `npm test` przechodzi
-4. Zweryfikować manualnie na C# dur, F# dur, D# dur
+1. **Faza 1** — API services: usunąć `firstValueFrom`, zwracać `Observable<T>` bezpośrednio
+2. **Faza 2** — `AuthService` i `ProgressService`: przestawić na subskrypcję Observable
+3. **Faza 3** — Komponenty auth: `signal()` dla stanu, subskrypcja zamiast `await`
+4. **Faza 4** — Testy: dostosować do nowego API
+5. **Weryfikacja** — `npm run build`, `npm test`, manualne testy wszystkich flowów auth
 
 ## MVP
 
-- `noteToChroma('E#')` zwraca 4 (zamiast -1)
-- `noteToChroma('B#')` zwraca 11 (zamiast -1)
-- Wszystkie nuty w C# dur mają kolory interwałów
+- `POST /api/auth/forgot-password` nie wisi — UI odświeża się poprawnie
+- Wszystkie flowy auth (login, register, change-password, reset-password) działają z Signals
+- `npm run build` succeeds
 - `npm test` succeeds
 
 ## Done when
 
-- `CHROMA_MAP` zawiera wszystkie enharmoniczne odpowiedniki dla standardowych i podwójnych znaków
-- `intervalBetween()` nie zwraca pustego stringa dla żadnej nuty z popularnych skal
+- Żaden serwis API nie używa `firstValueFrom`
+- Wszystkie komponenty auth używają `signal<T>()` dla stanu UI
+- Przycisk "Wyślij link" w forgot-password nie wisi w "Wysyłanie..."
 - Wszystkie testy przechodzą
-- C# dur, F# dur, D# dur wyświetlają się z poprawnymi kolorami interwałów
-
-DONE — zaimplementowane na branchu `feature/P39-chroma-enharmonic-equivalents`, wmergowane do `master` (2026-12-01). 38 files / 345 tests passed, `tsc` clean, `npm run build:prod` success.
-
-**Uwaga:** Wartości chroma w oryginalnym planie były niepoprawne (np. `E#` → 4 zamiast poprawnego 5). Implementacja używa poprawnych wartości wynikających z teorii muzyki.
-
----
-
-# P40: Nowe endpointy auth (zmiana/reset hasła) + guard + progress wiring
-
-**Źródło:** BE integration instructions — [`C:\code\Guitar-neck-app\guitar-neck-agent\docs\frontend-integration-instructions.md`](file:///C:/code/Guitar-neck-app/guitar-neck-agent/docs/frontend-integration-instructions.md) (sekcja 1A)
-
-## Motivation
-
-Backend dodał endpointy zarządzania hasłem (2026-10-06): `PUT /api/auth/password`,
-`POST /api/auth/forgot-password`, `POST /api/auth/reset-password`. Frontend miał już
-auth (login/register/logout/me), credentials i progress API, ale brakowało:
-stron forgot/reset hasła, sekcji zmiany hasła w Settings, guarda sprawdzającego
-`GET /api/me` oraz faktycznego zapisu progresu (serwisy istniały, ale nie były
-podpięte do przepływu lekcji/ćwiczeń).
-
-## Zmiany
-
-| Plik | Zmiana |
-|------|--------|
-| `src/app/services/auth-api.service.ts` | Dodane `changePassword()`, `requestPasswordReset()`, `resetPassword()` + `OkResponse` |
-| `src/app/auth/auth.service.ts` | Fasady `changePassword()`, `requestPasswordReset()`, `resetPassword()` |
-| `src/app/auth/auth.guard.ts` | **NOWY** — guard `authGuard` sprawdzający sesję via `GET /api/me`, redirect do `/login` |
-| `src/app/auth/forgot-password/` | **NOWY** — strona `/forgot-password` (zawsze komunikat sukcesu — brak enumeracji emaili) |
-| `src/app/auth/reset-password/` | **NOWY** — strona `/reset-password?token=` (stany: form / link wygasł / sukces) |
-| `src/app/auth/login/login.component.html` | Link "Zapomniałem hasła?" + baner sukcesu `?passwordChanged=1` po zmianie/resecie hasła |
-| `src/app/app.routes.ts` | Route `/forgot-password`, `/reset-password`, `/change-password`; `authGuard` na `/app`, `/settings`, `/change-password` |
-| `src/app/auth/change-password/` | **NOWY** — dedykowana strona `/change-password` (guarded) z formularzem + potwierdzeniem sukcesu |
-| `src/app/settings/settings.component.ts/html` | Sekcja "Zmień hasło" (`PUT /api/auth/password`, obsługa 401) |
-| `src/app/header/header.component.html` | Link "Zmień hasło" w menu użytkownika |
-| `src/app/chat/services/chat.service.ts` | Progress wiring: `PUT /api/progress/:lessonId` (in_progress) na starcie lekcji + `POST /api/progress/exercises/result` po zgłoszeniu ćwiczenia |
-| Spec-y | `auth-api.service.spec.ts`, `auth.service.spec.ts`, `auth.guard.spec.ts`, `forgot-password.component.spec.ts`, `reset-password.component.spec.ts`, `change-password.component.spec.ts`, `settings.component.spec.ts`, rozszerzony `chat.service.spec.ts` |
-
-## Zasady wdrożone
-
-1. **Wszystkie requesty** z `withCredentials` (interceptor + `credentials: 'include'` w fetch) — już było, zachowane.
-2. **Agent nie zapisuje do DB** — to Angular wysyła progress po `DomainCommand` (`start-exercise` → wynik ćwiczenia, `startLesson` → `in_progress`).
-3. **Auth guard** — `GET /api/me` przed wejściem do chronionych ścieżek; 401 → login.
-4. **Reset hasła** — token jednorazowy; 400 `Invalid or expired token` → stan "link wygasł lub już użyty" + przycisk "Wyślij nowy link".
 
 ## Status
 
-DONE — testy (`npm test`) 38 files / 345 tests passed, `tsc` clean, `npm run build:prod` success (2026-10-13).
+OPEN

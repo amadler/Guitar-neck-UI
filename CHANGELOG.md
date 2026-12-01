@@ -2,10 +2,26 @@
 
 ## Unreleased
 
-### Fixed
-- **P39: CHROMA_MAP enharmonic equivalents** — dodano brakujące enharmoniczne odpowiedniki do `CHROMA_MAP` w [`note-utils.ts`](src/app/shared/note-utils.ts): pojedyncze znaki (`E#`, `B#`), podwójne krzyżyki (`C##`–`B##`) i podwójne bemole (`Cbb`–`Bbb`). Skale z wieloma znakami (C# dur, F# dur, D# dur) wyświetlają teraz poprawne kolory interwałów. ([`BACKLOG.md`](BACKLOG.md:1142))
+### Added
+- **P41: Utrata stanu lekcji po refreshie** — nowy item CRITICAL w BACKLOG: po odświeżeniu `/app?lesson=` stan ćwiczenia jest tracony, UI pokazuje tylko "|". Wymaga persystencji stanu (conversation + exercise + tool/view). ([`BACKLOG.md`](BACKLOG.md))
+- **P42: Ukryć metronom** — metronom nie pasuje do obecnego ekranu `/app`; chwilowo ukryć bez usuwania kodu. ([`BACKLOG.md`](BACKLOG.md))
+- **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
+- **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))
+- **P45: Brak przejścia z `/app` do lekcji** — dodać wejście do Lesson Mode z `/app`; fix: czyścić stan przy starcie lekcji. ([`BACKLOG.md`](BACKLOG.md))
+- **P46: `Wyczyść widok` w outputcie modela** — rozdzielić internal tool calls, UI actions i user-facing suggestions. ([`BACKLOG.md`](BACKLOG.md))
+- **P47: Feedback podczas generowania AI** — streaming, statusy (thinking/using tool/generating), skeleton loading, tool calls. ([`BACKLOG.md`](BACKLOG.md))
+- **P48: Research chat UI framework** — ocena gotowych rozwiązań Angular/AI/chat przed dalszym rozwojem własnego. ([`BACKLOG.md`](BACKLOG.md))
+- **P49: `Practice ideas` — decyzja o przyszłości** — usunąć / zostawić / włączyć do lekcji. ([`BACKLOG.md`](BACKLOG.md))
+- **P50: Dwie ścieżki zmiany hasła — decyzja UX** — `/change-password` vs Settings. ([`BACKLOG.md`](BACKLOG.md))
+- **P51: Puste miejsce obok metronomu — layout** — zagospodarować lub nie renderować pustego kontenera. ([`BACKLOG.md`](BACKLOG.md))
+
+### Changed
+- **BACKLOG cleanup** — usunięto wszystkie DONE itemy (P12, P17, P18, P19, P21, P31, P32, P33, P36, P39, P40) — przeniesione do odpowiednich wersji w CHANGELOG. Dodano 11 nowych itemów (P41–P51) z testowania 2026-12-01.
 
 ## [0.15.0] — 2026-11-30
+
+### Fixed
+- **P39: CHROMA_MAP enharmonic equivalents** — dodano brakujące enharmoniczne odpowiedniki do `CHROMA_MAP` w [`note-utils.ts`](src/app/shared/note-utils.ts): pojedyncze znaki (`E#`, `B#`), podwójne krzyżyki (`C##`–`B##`) i podwójne bemole (`Cbb`–`Bbb`). Skale z wieloma znakami (C# dur, F# dur, D# dur) wyświetlają teraz poprawne kolory interwałów. ([`BACKLOG.md`](BACKLOG.md))
 
 ### Fixed
 - **P36: Cursor:pointer tylko w exercise mode** — usunięto mylący `cursor: pointer` z markerów gryfu w trybie show (non-exercise). Domyślny kursor dla nieklikalnych kropek, `cursor: pointer` tylko w exercise mode dla `.fretboard__dot--exercise-selected` i `.fretboard__dot--exercise-hidden`. Dodana klasa `.fretboard__dot--non-interactive` ([`src/app/freatboard/freatboard.component.scss`](src/app/freatboard/freatboard.component.scss), [`src/app/freatboard/freatboard.component.html`](src/app/freatboard/freatboard.component.html))
