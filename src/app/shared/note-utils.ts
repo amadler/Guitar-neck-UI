@@ -14,6 +14,25 @@ const CHROMA_MAP: Record<string, number> = {
   'G': 7, 'G#': 8, 'Ab': 8,
   'A': 9, 'A#': 10, 'Bb': 10,
   'B': 11, 'Cb': 11,
+  // Single accidentals (enharmonic equivalents)
+  'E#': 5,  // E# = F
+  'B#': 0,  // B# = C
+  // Double sharps
+  'C##': 2, // C## = D
+  'D##': 4, // D## = E
+  'E##': 6, // E## = F#
+  'F##': 7, // F## = G
+  'G##': 9, // G## = A
+  'A##': 11, // A## = B
+  'B##': 1, // B## = C#
+  // Double flats
+  'Cbb': 10, // Cbb = Bb
+  'Dbb': 0,  // Dbb = C
+  'Ebb': 2,  // Ebb = D
+  'Fbb': 3,  // Fbb = Eb
+  'Gbb': 5,  // Gbb = F
+  'Abb': 7,  // Abb = G
+  'Bbb': 9,  // Bbb = A
 };
 
 /** Map a note name to its pitch class (0-11). Returns -1 for unknown names. */
