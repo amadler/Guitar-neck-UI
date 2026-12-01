@@ -26,6 +26,7 @@ export class ForgotPasswordComponent {
       // Backend always returns 200 (no email enumeration) — always show the success message.
       await this.auth.requestPasswordReset(this.email);
       this.sent = true;
+      debugger
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Wystąpił błąd. Spróbuj ponownie.';
     } finally {

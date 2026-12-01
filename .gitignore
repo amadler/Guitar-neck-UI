@@ -5,7 +5,6 @@ coverage
 .angular
 dist
 .vscode
-plans
 fix-interval-coloring-with-sharp-notes.md
 MERGE_CONFLICT_LOG.md
 screenshots-ux-audit/
