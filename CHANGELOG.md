@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- **P41: Utrata stanu lekcji po refreshie** — nowy item CRITICAL w BACKLOG: po odświeżeniu `/app?lesson=` stan ćwiczenia jest tracony, UI pokazuje tylko "|". Wymaga persystencji stanu (conversation + exercise + tool/view). ([`BACKLOG.md`](BACKLOG.md))
+- **P41: Utrata stanu lekcji po refreshie** — persystencja stanu sesji w `session_state` (PostgreSQL). Backend: schema Drizzle + endpointy GET/PUT/DELETE `/api/chat/threads/:id/state`. Frontend: `SessionStateService`, auto-zapis z debounce 2s w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`. ([`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md))
 - **P42: Ukryć metronom** — metronom nie pasuje do obecnego ekranu `/app`; chwilowo ukryć bez usuwania kodu. ([`BACKLOG.md`](BACKLOG.md))
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
 - **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))

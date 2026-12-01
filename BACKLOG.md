@@ -652,23 +652,16 @@ OPEN
 **Plan implementacji:** [`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md)
 **Priorytet:** CRITICAL
 
-## Motivation
-
-Po odświeżeniu strony `/app?lesson=interwaly` aplikacja wraca do wątku/conversation, ale nie odtwarza poprawnie całego stanu Lesson/AI Mode. Historia rozmowy może wrócić, ale aktywny stan ćwiczenia już nie. Zamiast treści lekcji pojawia się tylko znak "|" w obszarze lekcji, a przycisk "Wyślij" staje się disabled.
-
 ## Rozwiązanie
 
 Persystować stan sesji (DomainState, wiadomości czatu, metadane wątku) w nowej tabeli `session_state` w PostgreSQL, dostępnej przez endpointy `GET/PUT /api/chat/threads/:id/state`.
 
-**Faza 1 (Backend):** Nowa schema Drizzle `session_state`, endpointy GET/PUT, rejestracja routera, auto-zapis po streamingu.
-
-**Faza 2 (Frontend):** Nowy `SessionStateService`, metody `saveState()`/`restoreSession()` w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`.
-
-Szczegóły: [`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md)
+**Backend:** Nowa schema Drizzle `session_state`, endpointy GET/PUT/DELETE, rejestracja routera.
+**Frontend:** Nowy `SessionStateService`, metody `saveState()`/`restoreSession()` w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`.
 
 ## Status
 
-GROOMED — ready for implementation
+DONE — implemented 2026-12-01
 
 ---
 
