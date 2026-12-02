@@ -283,9 +283,7 @@ Użyć `@angular/localize` z `pl-PL` jako source locale. Oznaczyć wszystkie str
 
 ## Status
 
-IN PROGRESS
-
-## Groomed: 2026-12-02
+DONE (2026-12-02)
 
 ---
 

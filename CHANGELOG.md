@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- **P24: Polski język interfejsu** — ujednolicono język UI na polski przy użyciu `@angular/localize`. Wszystkie kontrolki na `/app` (toolbox, range toolbar, legenda, landing page, header, string toggle) przetłumaczone. Terminy gitarowe (bend, slide, fret, interval names) i brand "Guitar Neck UI" pozostają angielskie. `pl-PL` jako source locale. ([`plans/p24-i18n-polish-interface.md`](plans/p24-i18n-polish-interface.md))
+
 ### Fixed
 - **P20: enabledStrings — brak walidacji w selectNote i UI** — dodano walidację `enabledStrings` w `ExerciseService.selectNote()` (zwraca `INVALID_POSITION` dla wyłączonych strun), dodano check `enabledStrings` w `FreatboardComponent.isPhysicalPositionInRange()` (zwraca `false` dla wyłączonych strun), zaktualizowano opisy `enabledStrings` w Zod schematach (`setViewSchema`, `startExerciseSchema`) z mapowaniem indeksów (0=struna 1 ... 5=struna 6). ([`plans/p20-enabledstrings-validation.md`](plans/p20-enabledstrings-validation.md))
 
