@@ -598,7 +598,7 @@ Przycisk "Wyślij" powinien być enabled od początku lekcji, lub powinien być 
 
 ## Status
 
-OPEN
+DONE — 2026-12-02
 
 ---
 

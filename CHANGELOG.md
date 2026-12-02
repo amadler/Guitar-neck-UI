@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- **P35: Przycisk "Wyślij" wyłączony przy starcie lekcji** — dodano `ready` signal w `ChatService` oddzielający gotowość czatu od stanu ładowania. Przycisk "Wyślij" jest enabled od momentu załadowania treści lekcji. Wiadomości wysłane podczas odpowiedzi agenta są kolejkowane i automatycznie wysyłane po zakończeniu strumienia. ([`plans/p35-send-button-disabled-on-lesson-start.md`](plans/p35-send-button-disabled-on-lesson-start.md))
+
 ### Changed
 - **P52: Migracja API services z `firstValueFrom` + Promises na Observable + Signals** — usunięto `firstValueFrom` ze wszystkich API services (`AuthApiService`, `CredentialsApiService`, `ProgressApiService`); metody zwracają `Observable<T>`. `AuthService` i `ProgressService` subskrybują Observable zamiast `await`. Komponenty auth używają `signal<T>()` zamiast plain properties. Auth guard zwraca `Observable<boolean | UrlTree>`. ([`plans/p52-api-observable-signals.md`](plans/p52-api-observable-signals.md))
 
