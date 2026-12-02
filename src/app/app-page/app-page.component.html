@@ -44,18 +44,19 @@
     <div class="bottom-panel__scale-info">
       <app-pattern-display></app-pattern-display>
     </div>
-    <div class="bottom-panel__divider"></div>
-    @if (!aiMode()) {
-      <div class="bottom-panel__metronome">
-        <app-metronome></app-metronome>
-      </div>
-    }
     @if (aiMode()) {
+      <div class="bottom-panel__divider"></div>
       <div
         class="bottom-panel__chat"
         [class.bottom-panel__chat--active]="aiMode()"
       >
         <app-chat></app-chat>
+      </div>
+    }
+    <!-- Metronome hidden (P42): keep @if(false) block so import stays used -->
+    @if (false) {
+      <div class="bottom-panel__metronome">
+        <app-metronome></app-metronome>
       </div>
     }
   </section>
