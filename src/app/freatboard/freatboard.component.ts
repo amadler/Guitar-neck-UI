@@ -15,6 +15,9 @@ import { StringToggleComponent } from '../string-toggle/string-toggle.component'
   styleUrls: ['./freatboard.component.scss']
 })
 export class FreatboardComponent {
+  /** Display labels for each string index (0=high E, 5=low E). */
+  static readonly STRING_LABELS = ['E (wysokie)', 'B', 'G', 'D', 'A', 'E (niskie)'];
+
   private domainService = inject(DomainService);
   private guitarNeckService = inject(FretboardStateService);
   private noteQueryService = inject(FretboardNoteQueryService);
@@ -27,6 +30,11 @@ export class FreatboardComponent {
   constructor() {
     this.strings = neckConfig.stringNotes;
     this.frets = Array.from({ length: neckConfig.numberOfFrets }, (_, i) => i + 1);
+  }
+
+  /** Returns the disambiguated display label for a string index. */
+  getStringLabel(stringIndex: number): string {
+    return FreatboardComponent.STRING_LABELS[stringIndex] ?? this.strings[stringIndex] ?? '';
   }
 
   /** Returns true when the fretboard has been initialized with a snapshot. */
