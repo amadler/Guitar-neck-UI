@@ -564,7 +564,7 @@ Dodać rozróżnienie w etykietach: "E (niskie)" / "E (wysokie)" lub "E2" / "E4"
 
 ## Status
 
-OPEN
+DONE (2026-12-02)
 
 ---
 

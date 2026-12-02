@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- **P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)** — dodano mapowanie `STRING_LABELS` w `StringToggleComponent` i `FreatboardComponent`: struna 1 (cienkie E) oznaczona jako "E (wysokie)", struna 6 (grube E) jako "E (niskie)". Zaktualizowano `aria-label`, `title` oraz widoczne etykiety na gryfie. ([`BACKLOG.md`](BACKLOG.md))
+
 ### Changed
 - **P24: Polski język interfejsu** — ujednolicono język UI na polski przy użyciu `@angular/localize`. Wszystkie kontrolki na `/app` (toolbox, range toolbar, legenda, landing page, header, string toggle) przetłumaczone. Terminy gitarowe (bend, slide, fret, interval names) i brand "Guitar Neck UI" pozostają angielskie. `pl-PL` jako source locale. ([`plans/p24-i18n-polish-interface.md`](plans/p24-i18n-polish-interface.md))
 
