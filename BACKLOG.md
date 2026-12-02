@@ -958,3 +958,28 @@ Przepisać warstwę API i komponenty na spójny model Signals:
 ## Status
 
 OPEN
+
+---
+
+### P53: Beta badge w headerze
+
+**Źródło:** [`plans/beta-badge-header.md`](plans/beta-badge-header.md)
+
+## Motivation
+
+Brak wizualnego oznaczenia fazy beta przy logo w headerze. Użytkownik nie ma informacji, że projekt jest w fazie beta, a nie stabilnej wersji.
+
+## Solution
+
+Dodać `<span class="app-brand__badge">Beta</span>` za nazwą logo w headerze, z stylami pill (zaokrąglony, kolor akcentu, biały tekst, uppercase).
+
+## Pliki do zmiany
+
+| Plik | Zmiana |
+|------|--------|
+| `src/app/header/header.component.html` | Dodać `.app-brand__badge` wewnątrz `.app-brand` |
+| `src/app/header/header.component.scss` | Dodać style dla badge'a |
+
+## Status
+
+DONE — 2026-12-02 (branch: `feature/beta-badge-header`, merge: `master`)

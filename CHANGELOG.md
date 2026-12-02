@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- **P53: Beta badge w headerze** — dodano wizualny znacznik `[BETA]` przy logo w headerze (pill, kolor akcentu, uppercase). ([`plans/beta-badge-header.md`](plans/beta-badge-header.md))
+
+### Added
 - **P41: Utrata stanu lekcji po refreshie** — persystencja stanu sesji w `session_state` (PostgreSQL). Backend: schema Drizzle + endpointy GET/PUT/DELETE `/api/chat/threads/:id/state`. Frontend: `SessionStateService`, auto-zapis z debounce 2s w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`. ([`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md))
 - **P42: Ukryć metronom** — metronom nie pasuje do obecnego ekranu `/app`; chwilowo ukryć bez usuwania kodu. ([`BACKLOG.md`](BACKLOG.md))
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
