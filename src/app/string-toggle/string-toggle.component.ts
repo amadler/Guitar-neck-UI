@@ -33,6 +33,9 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
   `]
 })
 export class StringToggleComponent {
+  /** Display labels for each string index (0=high E, 5=low E). */
+  static readonly STRING_LABELS = ['E (wysokie)', 'B', 'G', 'D', 'A', 'E (niskie)'];
+
   readonly stringName = input.required<string>();
   readonly stringIndex = input.required<number>();
   readonly active = input(true);
@@ -40,12 +43,17 @@ export class StringToggleComponent {
 
   readonly stringToggled = output<{ stringIndex: number; active: boolean }>();
 
+  /** Returns the disambiguated display name for this string index. */
+  displayName(): string {
+    return StringToggleComponent.STRING_LABELS[this.stringIndex()] ?? this.stringName();
+  }
+
   stringLabel(): string {
-    return $localize`:string-toggle.title@@string-toggle-title:${this.stringName()} struna`;
+    return $localize`:string-toggle.title@@string-toggle-title:${this.displayName()} struna`;
   }
 
   ariaLabel(): string {
-    return $localize`:string-toggle.aria@@string-toggle-aria:Pokaż nuty na ${this.stringName()} strunie`;
+    return $localize`:string-toggle.aria@@string-toggle-aria:Pokaż nuty na ${this.displayName()} strunie`;
   }
 
   onToggle(event: Event): void {
