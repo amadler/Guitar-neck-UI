@@ -152,7 +152,7 @@ Raport E2E wykazał dwie nieprawidłowości związane z `enabledStrings`:
 
 ## Status
 
-OPEN
+DONE (2026-12-02)
 
 ---
 

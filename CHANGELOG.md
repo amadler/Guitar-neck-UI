@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Fixed
+- **P20: enabledStrings — brak walidacji w selectNote i UI** — dodano walidację `enabledStrings` w `ExerciseService.selectNote()` (zwraca `INVALID_POSITION` dla wyłączonych strun), dodano check `enabledStrings` w `FreatboardComponent.isPhysicalPositionInRange()` (zwraca `false` dla wyłączonych strun), zaktualizowano opisy `enabledStrings` w Zod schematach (`setViewSchema`, `startExerciseSchema`) z mapowaniem indeksów (0=struna 1 ... 5=struna 6). ([`plans/p20-enabledstrings-validation.md`](plans/p20-enabledstrings-validation.md))
+
 - **P35: Przycisk "Wyślij" wyłączony przy starcie lekcji** — dodano `ready` signal w `ChatService` oddzielający gotowość czatu od stanu ładowania. Przycisk "Wyślij" jest enabled od momentu załadowania treści lekcji. Wiadomości wysłane podczas odpowiedzi agenta są kolejkowane i automatycznie wysyłane po zakończeniu strumienia. ([`plans/p35-send-button-disabled-on-lesson-start.md`](plans/p35-send-button-disabled-on-lesson-start.md))
 
 ### Changed
