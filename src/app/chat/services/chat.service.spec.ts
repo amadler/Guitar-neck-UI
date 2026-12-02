@@ -88,6 +88,42 @@ describe("ChatService", () => {
     service = TestBed.inject(ChatService);
   });
 
+  describe("ready signal", () => {
+    it("should be false initially", () => {
+      expect(service.ready()).toBe(false);
+    });
+
+    it("should be false after resetAgent", () => {
+      service.ready.set(true);
+      service.resetAgent();
+      expect(service.ready()).toBe(false);
+    });
+
+    it("should be false after reset", () => {
+      service.ready.set(true);
+      service.reset();
+      expect(service.ready()).toBe(false);
+    });
+
+    it("should be true after startLesson", async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        text: () => Promise.resolve("# Test lesson content"),
+      });
+      const mockRegistry = {
+        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
+      };
+      (service as any).lessonRegistry = mockRegistry;
+      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+        onEvent({ type: "done" });
+      });
+
+      await service.startLesson('test');
+
+      expect(service.ready()).toBe(true);
+    });
+  });
+
   describe("reset", () => {
     it("should clear messages and generate a new threadId", () => {
       const oldThreadId = (service as any)._threadId;
@@ -171,6 +207,56 @@ describe("ChatService", () => {
       expect(service.messages()[2]).toMatchObject({ role: "assistant", streaming: false });
       expect(service.messages()[2].text).toContain("❌");
       expect(service.loading()).toBe(false);
+    });
+  });
+
+  describe("send (queuing during loading)", () => {
+    it("should queue message when loading is true", async () => {
+      // Set loading to true to simulate an active stream
+      service.loading.set(true);
+
+      // Send a message while loading — should be queued, not sent
+      await service.send("queued message");
+
+      // The message should NOT have been added to chat
+      expect(service.messages()).toHaveLength(0);
+      // The pending message should be stored
+      expect((service as any)._pendingMessage).toBe("queued message");
+    });
+
+    it("should dequeue and send pending message when processStream completes", async () => {
+      // Set up the agent mock to handle two sequential calls:
+      // 1. The "trigger" call that triggers the finally block
+      // 2. The recursive dequeue call from finally
+      let callCount = 0;
+      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+        callCount++;
+        if (callCount === 1) {
+          // First call: the "trigger" message
+          onEvent({ type: "token", text: "trigger response" });
+          onEvent({ type: "done" });
+        } else {
+          // Second call: the dequeued "queued message"
+          onEvent({ type: "token", text: "response to queued" });
+          onEvent({ type: "done" });
+        }
+      });
+
+      // Queue a message manually (as if it was queued during loading)
+      (service as any)._pendingMessage = "queued message";
+
+      // Call send — this will call processStream, which in its finally
+      // block will dequeue _pendingMessage and recursively call processStream
+      await service.send("trigger");
+
+      // Both messages should have been processed
+      expect(callCount).toBe(2);
+      // The queued message should have been sent and its response shown
+      expect(service.messages().length).toBeGreaterThanOrEqual(2);
+      const lastMsg = service.messages().at(-1);
+      expect(lastMsg?.text).toContain("response to queued");
+      // _pendingMessage should be null after dequeue
+      expect((service as any)._pendingMessage).toBeNull();
     });
   });
 

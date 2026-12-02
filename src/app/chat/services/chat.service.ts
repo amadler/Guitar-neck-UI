@@ -18,6 +18,7 @@ export class ChatService {
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly loading = signal(false);
+  readonly ready = signal(false);
   private _threadId = crypto.randomUUID();
 
   /** Whether a lesson is currently active. */
@@ -31,6 +32,9 @@ export class ChatService {
 
   private _waitingForUser = false;
 
+  /** Message queued while loading — sent automatically when loading completes. */
+  private _pendingMessage: string | null = null;
+
   /** Debounce timer handle for auto-save. */
   private _saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -42,6 +46,8 @@ export class ChatService {
     this._lessonId = null;
     this._exerciseId = null;
     this._waitingForUser = false;
+    this._pendingMessage = null;
+    this.ready.set(false);
 
     // Clear saved state for the old thread (fire-and-forget)
     void this.sessionState.clearSession(oldThreadId).catch(() => {});
@@ -151,6 +157,9 @@ export class ChatService {
       await this.sendRaw(
         `Rozpoczynam lekcję: ${lesson.title}\n\n---\n${content}\n---\n\nProwadź mnie krok po kroku przez tę lekcję. Zadawaj pytania i czekaj na moje odpowiedzi.`
       );
+
+      // Mark chat as ready for user input after lesson content is sent
+      this.ready.set(true);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Nieznany błąd';
       this.messages.set([{ role: 'assistant', text: `❌ Nie udało się załadować lekcji "${lesson.title}": ${msg}` }]);
@@ -258,11 +267,26 @@ export class ChatService {
       }
     } finally {
       this.loading.set(false);
+
+      // Send any message that was queued while loading
+      const pending = this._pendingMessage;
+      this._pendingMessage = null;
+      if (pending) {
+        await this.processStream(pending, {
+          showUserInput: true,
+          showAssistantOutput: true,
+        });
+      }
     }
   }
 
   async send(userMessage: string): Promise<void> {
     if (!userMessage.trim()) return;
+    if (this.loading()) {
+      // Queue the message — it will be sent automatically when loading completes
+      this._pendingMessage = userMessage;
+      return;
+    }
     await this.processStream(userMessage, {
       showUserInput: true,
       showAssistantOutput: true,
@@ -325,6 +349,8 @@ export class ChatService {
     this._lessonId = null;
     this._exerciseId = null;
     this._waitingForUser = false;
+    this._pendingMessage = null;
+    this.ready.set(false);
 
     // Clear saved state for the old thread (fire-and-forget)
     void this.sessionState.clearSession(oldThreadId).catch(() => {});

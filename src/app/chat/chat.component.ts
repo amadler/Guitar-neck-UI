@@ -40,7 +40,7 @@ import { renderMarkdown } from "./services/helpers";
       </div>
       <form #f="ngForm" (ngSubmit)="send()">
         <input name="q" [(ngModel)]="query" placeholder="Np. pokaż C-dur" />
-        <button type="submit" [disabled]="chatService.loading()">Wyślij</button>
+        <button type="submit" [disabled]="!chatService.ready()">Wyślij</button>
       </form>
     </div>
   `,
