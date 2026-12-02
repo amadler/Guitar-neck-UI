@@ -24,6 +24,10 @@ export class HeaderComponent {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
+  logout(): void {
+    this.auth.logout().subscribe();
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
