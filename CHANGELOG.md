@@ -13,7 +13,7 @@
 
 ### Added
 - **P41: Utrata stanu lekcji po refreshie** — persystencja stanu sesji w `session_state` (PostgreSQL). Backend: schema Drizzle + endpointy GET/PUT/DELETE `/api/chat/threads/:id/state`. Frontend: `SessionStateService`, auto-zapis z debounce 2s w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`. ([`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md))
-- **P42: Ukryć metronom** — metronom nie pasuje do obecnego ekranu `/app`; chwilowo ukryć bez usuwania kodu. ([`BACKLOG.md`](BACKLOG.md))
+- **P42: Ukryć metronom** — metronom ukryty (`@if (false)` w szablonie), kod pozostaje nienaruszony. Layout bottom-panelu: divider i chat tylko w AI mode — bez czata jedna kolumna. ([`plans/p42-hide-metronome.md`](plans/p42-hide-metronome.md))
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
 - **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))
 - **P45: Brak przejścia z `/app` do lekcji** — dodać wejście do Lesson Mode z `/app`; fix: czyścić stan przy starcie lekcji. ([`BACKLOG.md`](BACKLOG.md))

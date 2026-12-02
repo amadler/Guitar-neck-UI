@@ -668,21 +668,25 @@ DONE — implemented 2026-12-01
 ### P42: Ukryć metronom (nie usuwać kodu)
 
 **Źródło:** Testowanie 2026-12-01
+**Plan:** [`plans/p42-hide-metronome.md`](plans/p42-hide-metronome.md)
 
 ## Motivation
 
 Metronom na obecnym etapie nie pasuje do ekranu `/app`. Decyzja robocza: chwilowo ukryć, nie usuwać kodu ani funkcjonalności.
 
+## Solution
+
+W `app-page.component.html` zmienić `@if (!aiMode())` na `@if (false)` dla bloku metronomu. Komponent pozostaje zaimportowany — kod się kompiluje, łatwo przywrócić. Dodatkowo: divider i chat tylko w `@if (aiMode())` — bez czata jedna kolumna.
+
 ## Pliki do zmiany
 
 | Plik | Zmiana |
 |------|--------|
-| `src/app/app-page/app-page.component.html` | Ukryć kontener metronomu (np. `*ngIf` lub CSS `display: none`) |
-| `src/app/app-page/app-page.component.scss` | Ewentualne style dla ukrycia |
+| `src/app/app-page/app-page.component.html` | `@if (!aiMode())` → `@if (false)` dla metronomu; divider wewnątrz `@if (aiMode())` |
 
 ## Status
 
-OPEN
+DONE — implemented 2026-12-02
 
 ---
 
