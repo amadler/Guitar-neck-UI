@@ -15,25 +15,27 @@ export class LoginComponent {
   private route = inject(ActivatedRoute);
   protected auth = inject(AuthService);
 
-  email = '';
-  password = '';
-  error = '';
-  info = signal('');
+  readonly email = signal('');
+  readonly password = signal('');
+  readonly error = signal('');
+  readonly info = signal('');
 
   constructor() {
-    // Show a success banner when redirected here after changing/resetting the password.
     if (this.route.snapshot.queryParamMap.get('passwordChanged') === '1') {
       this.info.set('Hasło zostało zmienione. Zaloguj się nowym hasłem.');
     }
   }
 
-  async onSubmit(): Promise<void> {
-    this.error = '';
-    try {
-      await this.auth.login(this.email, this.password);
-      this.router.navigate(['/app']);
-    } catch (err) {
-      this.error = err instanceof Error ? err.message : 'Błąd logowania';
-    }
+  onSubmit(): void {
+    this.error.set('');
+
+    this.auth.login(this.email(), this.password()).subscribe({
+      next: () => {
+        this.router.navigate(['/app']);
+      },
+      error: (err) => {
+        this.error.set(err instanceof Error ? err.message : 'Błąd logowania');
+      },
+    });
   }
 }

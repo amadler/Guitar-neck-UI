@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../auth.service';
@@ -13,23 +13,24 @@ import { AuthService } from '../auth.service';
 export class ForgotPasswordComponent {
   private auth = inject(AuthService);
 
-  email = '';
-  sent = false;
-  error = '';
-  sending = false;
+  readonly email = signal('');
+  readonly sent = signal(false);
+  readonly error = signal('');
+  readonly sending = signal(false);
 
-  async onSubmit(): Promise<void> {
-    this.error = '';
-    this.sending = true;
+  onSubmit(): void {
+    this.error.set('');
+    this.sending.set(true);
 
-    try {
-      // Backend always returns 200 (no email enumeration) — always show the success message.
-      await this.auth.requestPasswordReset(this.email);
-      this.sent = true;
-    } catch (err) {
-      this.error = err instanceof Error ? err.message : 'Wystąpił błąd. Spróbuj ponownie.';
-    } finally {
-      this.sending = false;
-    }
+    this.auth.requestPasswordReset(this.email()).subscribe({
+      next: () => {
+        this.sent.set(true);
+        this.sending.set(false);
+      },
+      error: (err) => {
+        this.error.set(err instanceof Error ? err.message : 'Wystąpił błąd. Spróbuj ponownie.');
+        this.sending.set(false);
+      },
+    });
   }
 }

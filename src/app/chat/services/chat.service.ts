@@ -131,10 +131,12 @@ export class ChatService {
     this._lessonId = lessonId;
 
     // Report lesson start to the backend (fire-and-forget — must not block the lesson).
-    void this.progressService
+    this.progressService
       .updateProgress(lessonId, { status: 'in_progress' })
-      .catch(() => {
-        // Progress persistence is best-effort — ignore backend failures.
+      .subscribe({
+        error: () => {
+          // Progress persistence is best-effort — ignore backend failures.
+        },
       });
 
     // Load lesson content from markdown file in assets
@@ -306,10 +308,12 @@ export class ChatService {
     if (!this._lessonId || !this._exerciseId || !state.lastExerciseResult) return;
 
     const result = { ...state.lastExerciseResult };
-    void this.progressService
+    this.progressService
       .saveExerciseResult(this._lessonId, this._exerciseId, result)
-      .catch(() => {
-        // Progress persistence is best-effort — ignore backend failures.
+      .subscribe({
+        error: () => {
+          // Progress persistence is best-effort — ignore backend failures.
+        },
       });
   }
 

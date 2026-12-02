@@ -18,49 +18,48 @@ export class ResetPasswordComponent {
   private router = inject(Router);
   private auth = inject(AuthService);
 
-  state = signal<ResetState>('form');
-  password = '';
-  confirmPassword = '';
-  error = '';
-  sending = false;
+  readonly state = signal<ResetState>('form');
+  readonly password = signal('');
+  readonly confirmPassword = signal('');
+  readonly error = signal('');
+  readonly sending = signal(false);
 
   private token = '';
 
   constructor() {
     const token = this.route.snapshot.queryParamMap.get('token') ?? '';
     this.token = token;
-    // Missing token — nothing to reset (same UI as an invalid/expired link).
     this.state.set(token ? 'form' : 'expired');
   }
 
-  async onSubmit(): Promise<void> {
-    this.error = '';
+  onSubmit(): void {
+    this.error.set('');
 
-    if (this.password !== this.confirmPassword) {
-      this.error = 'Hasła nie są zgodne';
+    if (this.password() !== this.confirmPassword()) {
+      this.error.set('Hasła nie są zgodne');
       return;
     }
 
-    if (this.password.length < 6) {
-      this.error = 'Hasło musi mieć co najmniej 6 znaków';
+    if (this.password().length < 6) {
+      this.error.set('Hasło musi mieć co najmniej 6 znaków');
       return;
     }
 
-    this.sending = true;
-    try {
-      await this.auth.resetPassword(this.token, this.password);
-      // Redirect to login with a success banner (per spec: "sukces → redirect na login z informacją").
-      this.router.navigate(['/login'], { queryParams: { passwordChanged: '1' } });
-    } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 400) {
-        // "Invalid or expired token" — one-time token already used or past its 1h validity.
-        this.state.set('expired');
-      } else {
-        this.error = err instanceof Error ? err.message : 'Wystąpił błąd. Spróbuj ponownie.';
-      }
-    } finally {
-      this.sending = false;
-    }
+    this.sending.set(true);
+
+    this.auth.resetPassword(this.token, this.password()).subscribe({
+      next: () => {
+        this.router.navigate(['/login'], { queryParams: { passwordChanged: '1' } });
+      },
+      error: (err) => {
+        if (err instanceof HttpErrorResponse && err.status === 400) {
+          this.state.set('expired');
+        } else {
+          this.error.set(err instanceof Error ? err.message : 'Wystąpił błąd. Spróbuj ponownie.');
+        }
+        this.sending.set(false);
+      },
+    });
   }
 
   goToForgotPassword(): void {

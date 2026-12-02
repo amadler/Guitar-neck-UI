@@ -24,8 +24,8 @@ describe('AuthApiService', () => {
     service = TestBed.inject(AuthApiService);
   });
 
-  it('changePassword should PUT /api/auth/password with current and new password', async () => {
-    await service.changePassword('old-pass', 'new-pass');
+  it('changePassword should PUT /api/auth/password with current and new password', () => {
+    service.changePassword('old-pass', 'new-pass').subscribe();
 
     expect(http.put).toHaveBeenCalledWith(
       expect.stringContaining('/api/auth/password'),
@@ -33,8 +33,8 @@ describe('AuthApiService', () => {
     );
   });
 
-  it('requestPasswordReset should POST /api/auth/forgot-password with email', async () => {
-    await service.requestPasswordReset('user@example.com');
+  it('requestPasswordReset should POST /api/auth/forgot-password with email', () => {
+    service.requestPasswordReset('user@example.com').subscribe();
 
     expect(http.post).toHaveBeenCalledWith(
       expect.stringContaining('/api/auth/forgot-password'),
@@ -42,8 +42,8 @@ describe('AuthApiService', () => {
     );
   });
 
-  it('resetPassword should POST /api/auth/reset-password with token and new password', async () => {
-    await service.resetPassword('reset-token-123', 'new-pass');
+  it('resetPassword should POST /api/auth/reset-password with token and new password', () => {
+    service.resetPassword('reset-token-123', 'new-pass').subscribe();
 
     expect(http.post).toHaveBeenCalledWith(
       expect.stringContaining('/api/auth/reset-password'),
@@ -51,9 +51,9 @@ describe('AuthApiService', () => {
     );
   });
 
-  it('should resolve ok:true for all password endpoints', async () => {
-    await expect(service.changePassword('a', 'b')).resolves.toEqual({ ok: true });
-    await expect(service.requestPasswordReset('a@b.c')).resolves.toEqual({ ok: true });
-    await expect(service.resetPassword('t', 'p')).resolves.toEqual({ ok: true });
+  it('should resolve ok:true for all password endpoints', () => {
+    service.changePassword('a', 'b').subscribe(res => expect(res).toEqual({ ok: true }));
+    service.requestPasswordReset('a@b.c').subscribe(res => expect(res).toEqual({ ok: true }));
+    service.resetPassword('t', 'p').subscribe(res => expect(res).toEqual({ ok: true }));
   });
 });
