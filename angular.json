@@ -13,6 +13,12 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
+      "i18n": {
+        "sourceLocale": {
+          "code": "pl-PL",
+          "baseHref": ""
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -21,7 +27,8 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -76,7 +83,8 @@
               ],
               "polyfills": [
                 "zone.js",
-                "zone.js/testing"
+                "zone.js/testing",
+                "@angular/localize/init"
               ]
             }
           },

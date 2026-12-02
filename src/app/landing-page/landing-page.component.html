@@ -8,18 +8,17 @@
           Guitar Neck <span class="hero__title--light">UI</span>
         </h1>
       </div>
-      <p class="hero__tagline">
-        Visualize scales, chords, and intervals directly on the guitar
-        fretboard. Explore music theory in a hands-on way.
+      <p class="hero__tagline" i18n="landing.hero.tagline@@landing-hero-tagline">
+        Wizualizuj skale, akordy i interwały bezpośrednio na gryfie gitary. Poznawaj teorię muzyki w praktyczny sposób.
       </p>
       <div class="hero__actions">
         @if (auth.user(); as user) {
-          <button class="btn btn--primary" type="button" (click)="goToApp()">
-            Go to App
+          <button class="btn btn--primary" type="button" (click)="goToApp()" i18n="landing.hero.go-to-app@@landing-go-to-app">
+            Przejdź do aplikacji
           </button>
         } @else {
-          <a class="btn btn--primary" routerLink="/register">Create Account</a>
-          <a class="btn btn--ghost" routerLink="/login">Sign In</a>
+          <a class="btn btn--primary" routerLink="/register" i18n="landing.hero.create-account@@landing-create-account">Załóż konto</a>
+          <a class="btn btn--ghost" routerLink="/login" i18n="landing.hero.sign-in@@landing-sign-in">Zaloguj się</a>
         }
       </div>
     </div>
@@ -27,7 +26,7 @@
 
   <!-- Features -->
   <section class="features">
-    <h2 class="features__heading">What you can do</h2>
+    <h2 class="features__heading" i18n="landing.features.heading@@landing-features-heading">Co możesz zrobić</h2>
     <div class="features__grid">
       <button
         type="button"
@@ -35,9 +34,9 @@
         (click)="goToAppWithAction('show-pattern')"
       >
         <span class="feature-card__icon">🎼</span>
-        <h3 class="feature-card__title">Scales & Chords</h3>
-        <p class="feature-card__desc">
-          Visualize any scale or chord pattern across the entire neck.
+        <h3 class="feature-card__title" i18n="landing.features.scales-chords@@landing-features-scales-chords">Skale i akordy</h3>
+        <p class="feature-card__desc" i18n="landing.features.scales-chords.desc@@landing-features-scales-chords-desc">
+          Wyświetl dowolną skalę lub akord na całym gryfie.
         </p>
       </button>
       <button
@@ -46,9 +45,9 @@
         (click)="goToAppWithAction('show-intervals')"
       >
         <span class="feature-card__icon">🔗</span>
-        <h3 class="feature-card__title">Intervals</h3>
-        <p class="feature-card__desc">
-          Highlight specific intervals from any root note.
+        <h3 class="feature-card__title" i18n="landing.features.intervals@@landing-features-intervals">Interwały</h3>
+        <p class="feature-card__desc" i18n="landing.features.intervals.desc@@landing-features-intervals-desc">
+          Podświetl konkretne interwały od dowolnej nuty podstawowej.
         </p>
       </button>
       <button
@@ -57,9 +56,9 @@
         (click)="goToAppWithAction('compare')"
       >
         <span class="feature-card__icon">🧩</span>
-        <h3 class="feature-card__title">Compare Patterns</h3>
-        <p class="feature-card__desc">
-          Overlay a scale and chord to see how they relate.
+        <h3 class="feature-card__title" i18n="landing.features.compare@@landing-features-compare">Porównaj wzory</h3>
+        <p class="feature-card__desc" i18n="landing.features.compare.desc@@landing-features-compare-desc">
+          Nałóż na siebie skalę i akord, by zobaczyć jak współbrzmią.
         </p>
       </button>
       <button
@@ -68,10 +67,9 @@
         (click)="goToAppWithAction('ai-mode')"
       >
         <span class="feature-card__icon">🤖</span>
-        <h3 class="feature-card__title">AI Assistant</h3>
-        <p class="feature-card__desc">
-          Ask questions in natural language — the AI controls the fretboard for
-          you.
+        <h3 class="feature-card__title" i18n="landing.features.ai-assistant@@landing-features-ai-assistant">Asystent AI</h3>
+        <p class="feature-card__desc" i18n="landing.features.ai-assistant.desc@@landing-features-ai-assistant-desc">
+          Zadawaj pytania po polsku — AI steruje gryfem za Ciebie.
         </p>
       </button>
     </div>
@@ -79,10 +77,9 @@
 
   <!-- Lessons -->
   <section class="lessons">
-    <h2 class="lessons__heading">Interactive Lessons</h2>
-    <p class="lessons__desc">
-      Guided lessons led by the AI assistant. Learn intervals, scales, and
-      chords step by step directly on the fretboard.
+    <h2 class="lessons__heading" i18n="landing.lessons.heading@@landing-lessons-heading">Lekcje interaktywne</h2>
+    <p class="lessons__desc" i18n="landing.lessons.desc@@landing-lessons-desc">
+      Lekcje prowadzone krok po kroku przez asystenta AI. Ucz się interwałów, skal i akordów bezpośrednio na gryfie.
     </p>
     <div class="lessons__grid">
       @for (lesson of lessons; track lesson.id) {
@@ -101,8 +98,9 @@
             class="btn btn--primary lesson-card__btn"
             type="button"
             (click)="startLesson(lesson.id)"
+            i18n="landing.lessons.start@@landing-lessons-start"
           >
-            Start Lesson
+            Rozpocznij lekcję
           </button>
         </div>
       }
@@ -111,6 +109,6 @@
 
   <!-- Footer -->
   <footer class="landing-footer">
-    <p>Guitar Neck UI — Open source tool for guitarists and music learners.</p>
+    <p i18n="landing.footer@@landing-footer">Guitar Neck UI — Narzędzie open source dla gitarzystów i uczących się muzyki.</p>
   </footer>
 </main>

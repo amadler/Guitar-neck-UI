@@ -25,7 +25,7 @@ describe('RangeToolbarComponent', () => {
   });
 
   it('should default to Full Neck preset', () => {
-    expect(component.activePreset!.label).toBe('Full Neck');
+    expect(component.activePreset!.label).toBe('Pełny gryf');
     expect(component.isCustom).toBe(false);
   });
 

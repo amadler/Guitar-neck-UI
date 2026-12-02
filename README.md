@@ -1,65 +1,74 @@
-# coding-agent-workflow
+# Guitar Neck UI 🎸
 
-Template for AI-agent-assisted project workflow.
+> **Status: Beta** — sprawdź [BACKLOG.md](BACKLOG.md) i [CHANGELOG.md](CHANGELOG.md) po szczegóły.
 
-## What is this?
+Interaktywna aplikacja edukacyjna do nauki gryfu gitary — skale, akordy, interwały i relacje między nimi, wizualizowane bezpośrednio na gryfie. Wbudowany asystent AI prowadzi lekcje i ćwiczenia.
 
-A reusable template that defines a complete **implementation pipeline** for AI coding agents.
-It ensures consistent handling of plans, backlog, implementation, review, and archiving.
+Gryf jest centralnym elementem aplikacji. Celem jest wizualne i interaktywne przedstawienie teorii muzyki.
 
-## Pipeline
+## Funkcje
 
-```
-Preflight -> [Groom] -> Implement -> Code Review -> Merge (HITL) -> Close
-```
+- **Interaktywny gryf** — wizualizacja skal, akordów i wzorców na 6-strunowym gryfie
+- **Tryb Compare** — porównanie skali i akordu z kolorowymi rolami markerów
+- **Custom patterns** — budowanie własnych wzorców interwałowych
+- **AI Chat** — lekcje muzyczne prowadzone przez asystenta AI z ćwiczeniami
+- **System ćwiczeń** — zaznaczanie nut na gryfie z walidacją i feedbackiem
+- **Persystencja sesji** — stan lekcji nie ginie po odświeżeniu strony
+- **Metronom** — wbudowany silnik AudioContext z tap-tempo
+- **Progress tracking** — śledzenie postępów w lekcjach
+- **Autoryzacja** — rejestracja, logowanie, reset hasła
 
-See [AGENTS.md](AGENTS.md) for full details.
+## Stack
 
-## Git Rules
+- **Angular 19** (standalone components, Signals, OnPush)
+- **TypeScript** (strict mode)
+- **Vitest** — testy jednostkowe
+- **Tonal.js** — lokalny silnik teorii muzyki
+- **LangChain** — framework AI agenta
+- **OpenRouter** — obecny dostawca LLM
+- **Cloudflare Workers** — deployment z SPA routingiem
+- **PostgreSQL + Drizzle** — backend (guitar-neck-agent)
 
-| Action                | master/main      | feature/* |
-| --------------------- | ---------------- | --------- |
-| Implement             | NEVER            | ALWAYS    |
-| Commit                | Maintenance only | Yes       |
-| Push                  | NEVER            | Yes       |
-| Receive feature merge | Yes              | N/A       |
-
-## Skills included
-
-| Skill                         | Description                                                           |
-| ----------------------------- | --------------------------------------------------------------------- |
-| plan-grooming                 | Process plans from /plans/ into BACKLOG.md entries                    |
-| implement-backlog-item        | Implement a single backlog item on a feature branch                   |
-| code-review                   | Review changes against standards and spec                             |
-| close-backlog-item            | Close completed items: verify, archive, CHANGELOG, maintenance commit |
-| working-with-GIT-repositories | Git workflow: branch, commit, merge, push rules                       |
-| updating-backlog              | Create, update, complete backlog items                                |
-| audit-project-backlog         | Periodic cleanup and consistency audit                                |
-
-## Setup
-
-### 1. Install Husky
+## Szybki start
 
 ```bash
-npm install husky --save-dev
-npx husky init
+npm install
+npm start                   # frontend na http://localhost:4200
 ```
 
-### 2. Restore template hooks
+Cała teoria muzyki jest obliczana lokalnie przez Tonal.js — backend nie jest wymagany do podstawowych funkcji.
 
-`husky init` creates default hooks. Replace them with the hooks from this template:
+## Build
 
-After husky init, replace the generated hooks with .husky/pre-commit and .husky/pre-push from this template.
+```bash
+npm run build             # development build → dist/guitar-neck-ui
+npm run build:prod        # production build → dist/guitar-neck-ui
+```
 
-### 3. Edit AGENTS.md
+## Testy
 
-Add project-specific:
-- Build/test commands under ## Build / Test / Lint
-- Non-obvious project facts under ## Non-Obvious Project Facts
-- Code style rules under ## Code Style
+```bash
+npm test                  # Vitest
+```
 
-## Requirements
+## Dokumentacja
 
-- Node.js 18+
-- Git
-- Zoo (or compatible AI coding agent)
+- [Przegląd produktu](PRODUCT_OVERVIEW.md)
+- [Glossary — Ubiquitous Language](docs/glossary.md)
+- [Architecture Decision Records](docs/adr/)
+- [Domain Contract API](docs/api/domain-contract-api.md)
+- [Backlog](BACKLOG.md)
+- [Changelog](CHANGELOG.md)
+- [Paleta kolorów](docs/color-palette.md)
+
+## Deployment
+
+Aplikacja deployowana jako **Cloudflare Worker z assetami statycznymi**. Plik [`wrangler.toml`](wrangler.toml) konfiguruje SPA routing.
+
+```bash
+npx wrangler deploy        # deploy na Cloudflare Workers
+```
+
+## Licencja
+
+Projekt prywatny — nie udostępniony publicznie.

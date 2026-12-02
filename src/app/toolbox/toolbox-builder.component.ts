@@ -58,7 +58,12 @@ export class ToolboxBuilderComponent {
 
   // Intent dropdown
   intentOptions: ToolboxIntent[] = ['show', 'compare', 'shape'];
-  intentDisplayFn = (value: ToolboxIntent) => value.charAt(0).toUpperCase() + value.slice(1);
+  private readonly INTENT_LABELS: Record<ToolboxIntent, string> = {
+    show: $localize`:toolbox-intent-show@@intent-show:Pokaż`,
+    compare: $localize`:toolbox-intent-compare@@intent-compare:Porównaj`,
+    shape: $localize`:toolbox-intent-shape@@intent-shape:Kształt`,
+  };
+  intentDisplayFn = (value: ToolboxIntent) => this.INTENT_LABELS[value];
 
   selectedKey = signal<MusicKey>('C');
   selectedScaleType = signal<string>(DEFAULT_SCALE_TYPE);
