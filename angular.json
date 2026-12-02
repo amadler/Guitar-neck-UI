@@ -13,12 +13,6 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
-      "i18n": {
-        "sourceLocale": {
-          "code": "pl-PL",
-          "baseHref": ""
-        }
-      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
