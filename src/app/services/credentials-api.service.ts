@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { firstValueFrom } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export interface CredentialsStatus {
   configured: boolean;
@@ -12,21 +12,15 @@ export class CredentialsApiService {
   private http = inject(HttpClient);
   private baseUrl = environment.apiUrl;
 
-  saveOpenRouterKey(apiKey: string): Promise<void> {
-    return firstValueFrom(
-      this.http.put<void>(`${this.baseUrl}/api/credentials/openrouter`, { apiKey })
-    );
+  saveOpenRouterKey(apiKey: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/api/credentials/openrouter`, { apiKey });
   }
 
-  getOpenRouterStatus(): Promise<CredentialsStatus> {
-    return firstValueFrom(
-      this.http.get<CredentialsStatus>(`${this.baseUrl}/api/credentials/openrouter/status`)
-    );
+  getOpenRouterStatus(): Observable<CredentialsStatus> {
+    return this.http.get<CredentialsStatus>(`${this.baseUrl}/api/credentials/openrouter/status`);
   }
 
-  deleteOpenRouterKey(): Promise<void> {
-    return firstValueFrom(
-      this.http.delete<void>(`${this.baseUrl}/api/credentials/openrouter`)
-    );
+  deleteOpenRouterKey(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/api/credentials/openrouter`);
   }
 }

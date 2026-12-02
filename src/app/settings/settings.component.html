@@ -2,7 +2,6 @@
   <div class="settings-card">
     <h2>Ustawienia</h2>
 
-    <!-- User info -->
     <section>
       <h3>Konto</h3>
       @if (auth.user(); as user) {
@@ -10,7 +9,6 @@
       }
     </section>
 
-    <!-- OpenRouter API Key -->
     <section>
       <h3>Klucz OpenRouter</h3>
       <p class="desc">
@@ -39,7 +37,7 @@
               required
             />
           </label>
-          <button type="submit" class="btn btn--primary" [disabled]="saving() || !apiKey.trim()">
+          <button type="submit" class="btn btn--primary" [disabled]="saving() || !apiKey().trim()">
             {{ saving() ? 'Zapisywanie...' : 'Zapisz klucz' }}
           </button>
         </form>
@@ -53,7 +51,6 @@
       }
     </section>
 
-    <!-- Change password -->
     <section>
       <h3>Zmień hasło</h3>
       <p class="desc">

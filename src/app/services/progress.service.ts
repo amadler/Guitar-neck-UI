@@ -1,41 +1,38 @@
 import { Injectable, inject } from '@angular/core';
+import { Observable, map, catchError, of } from 'rxjs';
 import { ProgressApiService, LessonProgress, ExerciseResult } from './progress-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
   private api = inject(ProgressApiService);
 
-  async getAllProgress(): Promise<LessonProgress[]> {
-    const res = await this.api.getProgress();
-    return res.progress;
+  getAllProgress(): Observable<LessonProgress[]> {
+    return this.api.getProgress().pipe(map(res => res.progress));
   }
 
-  async getLessonProgress(lessonId: string): Promise<LessonProgress | null> {
-    try {
-      const res = await this.api.getLessonProgress(lessonId);
-      return res.progress;
-    } catch {
-      return null;
-    }
+  getLessonProgress(lessonId: string): Observable<LessonProgress | null> {
+    return this.api.getLessonProgress(lessonId).pipe(
+      map(res => res.progress),
+      catchError(() => of(null))
+    );
   }
 
-  async updateProgress(
+  updateProgress(
     lessonId: string,
     data: { status?: string; currentStep?: number; data?: Record<string, unknown> },
-  ): Promise<void> {
-    await this.api.updateLessonProgress(lessonId, data);
+  ): Observable<void> {
+    return this.api.updateLessonProgress(lessonId, data);
   }
 
-  async saveExerciseResult(
+  saveExerciseResult(
     lessonId: string,
     exerciseId: string,
     result: Record<string, unknown>,
-  ): Promise<void> {
-    await this.api.saveExerciseResult(lessonId, exerciseId, result);
+  ): Observable<void> {
+    return this.api.saveExerciseResult(lessonId, exerciseId, result);
   }
 
-  async getExerciseHistory(limit = 50): Promise<ExerciseResult[]> {
-    const res = await this.api.getExerciseHistory(limit);
-    return res.history;
+  getExerciseHistory(limit = 50): Observable<ExerciseResult[]> {
+    return this.api.getExerciseHistory(limit).pipe(map(res => res.history));
   }
 }

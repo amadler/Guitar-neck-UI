@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { ResetPasswordComponent } from './reset-password.component';
 import { AuthService } from '../auth.service';
 
@@ -47,11 +48,11 @@ describe('ResetPasswordComponent', () => {
 
   it('should call resetPassword with token and new password, then redirect to login with info', async () => {
     await createComponent('valid-token');
-    mockAuth.resetPassword.mockResolvedValue(undefined);
-    component.password = 'newpass1';
-    component.confirmPassword = 'newpass1';
+    mockAuth.resetPassword.mockReturnValue(of(undefined));
+    component.password.set('newpass1');
+    component.confirmPassword.set('newpass1');
 
-    await component.onSubmit();
+    component.onSubmit();
 
     expect(mockAuth.resetPassword).toHaveBeenCalledWith('valid-token', 'newpass1');
     expect(mockRouter.navigate).toHaveBeenCalledWith(
@@ -62,26 +63,26 @@ describe('ResetPasswordComponent', () => {
 
   it('should show expired state on 400 (invalid or expired token)', async () => {
     await createComponent('bad-token');
-    mockAuth.resetPassword.mockRejectedValue(
-      new HttpErrorResponse({ status: 400, error: { error: 'Invalid or expired token' } }),
+    mockAuth.resetPassword.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: { error: 'Invalid or expired token' } })),
     );
-    component.password = 'newpass1';
-    component.confirmPassword = 'newpass1';
+    component.password.set('newpass1');
+    component.confirmPassword.set('newpass1');
 
-    await component.onSubmit();
+    component.onSubmit();
 
     expect(component.state()).toBe('expired');
   });
 
   it('should reject when passwords do not match', async () => {
     await createComponent('valid-token');
-    component.password = 'aaaaaa1';
-    component.confirmPassword = 'bbbbbb2';
+    component.password.set('aaaaaa1');
+    component.confirmPassword.set('bbbbbb2');
 
-    await component.onSubmit();
+    component.onSubmit();
 
     expect(mockAuth.resetPassword).not.toHaveBeenCalled();
-    expect(component.error).toBe('Hasła nie są zgodne');
+    expect(component.error()).toBe('Hasła nie są zgodne');
   });
 
   it('should navigate to forgot-password for a new link', async () => {

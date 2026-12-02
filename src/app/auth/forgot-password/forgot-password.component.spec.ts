@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ForgotPasswordComponent } from './forgot-password.component';
 import { AuthService } from '../auth.service';
@@ -10,7 +11,7 @@ describe('ForgotPasswordComponent', () => {
 
   beforeEach(async () => {
     mockAuth = {
-      requestPasswordReset: vi.fn().mockResolvedValue(undefined),
+      requestPasswordReset: vi.fn().mockReturnValue(of(undefined)),
     };
 
     await TestBed.configureTestingModule({
@@ -31,17 +32,17 @@ describe('ForgotPasswordComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call requestPasswordReset with the email on submit', async () => {
-    component.email = 'user@example.com';
-    await component.onSubmit();
+  it('should call requestPasswordReset with the email on submit', () => {
+    component.email.set('user@example.com');
+    component.onSubmit();
 
     expect(mockAuth.requestPasswordReset).toHaveBeenCalledWith('user@example.com');
   });
 
-  it('should show success message after submit (no email enumeration)', async () => {
-    component.email = 'user@example.com';
-    await component.onSubmit();
+  it('should show success message after submit (no email enumeration)', () => {
+    component.email.set('user@example.com');
+    component.onSubmit();
 
-    expect(component.sent).toBe(true);
+    expect(component.sent()).toBe(true);
   });
 });

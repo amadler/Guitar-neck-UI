@@ -14,43 +14,46 @@ import { AuthService } from '../auth.service';
 export class ChangePasswordComponent {
   private auth = inject(AuthService);
 
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
-  sending = signal(false);
-  success = signal(false);
-  error = signal('');
+  readonly currentPassword = signal('');
+  readonly newPassword = signal('');
+  readonly confirmPassword = signal('');
+  readonly sending = signal(false);
+  readonly success = signal(false);
+  readonly error = signal('');
 
-  async onSubmit(): Promise<void> {
+  onSubmit(): void {
     this.error.set('');
     this.success.set(false);
 
-    if (this.newPassword !== this.confirmPassword) {
+    if (this.newPassword() !== this.confirmPassword()) {
       this.error.set('Hasła nie są zgodne');
       return;
     }
 
-    if (this.newPassword.length < 6) {
+    if (this.newPassword().length < 6) {
       this.error.set('Nowe hasło musi mieć co najmniej 6 znaków');
       return;
     }
 
     this.sending.set(true);
-    try {
-      await this.auth.changePassword(this.currentPassword, this.newPassword);
-      this.success.set(true);
-      this.currentPassword = '';
-      this.newPassword = '';
-      this.confirmPassword = '';
-    } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 401 && typeof err.error === 'object' && err.error !== null && 'error' in err.error) {
-        const msg = String((err.error as { error: string }).error);
-        this.error.set(msg === 'Unauthorized' ? 'Sesja wygasła. Zaloguj się ponownie.' : msg);
-      } else {
-        this.error.set(err instanceof Error ? err.message : 'Błąd zmiany hasła');
-      }
-    } finally {
-      this.sending.set(false);
-    }
+
+    this.auth.changePassword(this.currentPassword(), this.newPassword()).subscribe({
+      next: () => {
+        this.success.set(true);
+        this.currentPassword.set('');
+        this.newPassword.set('');
+        this.confirmPassword.set('');
+        this.sending.set(false);
+      },
+      error: (err) => {
+        if (err instanceof HttpErrorResponse && err.status === 401 && typeof err.error === 'object' && err.error !== null && 'error' in err.error) {
+          const msg = String((err.error as { error: string }).error);
+          this.error.set(msg === 'Unauthorized' ? 'Sesja wygasła. Zaloguj się ponownie.' : msg);
+        } else {
+          this.error.set(err instanceof Error ? err.message : 'Błąd zmiany hasła');
+        }
+        this.sending.set(false);
+      },
+    });
   }
 }

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
+import { of, firstValueFrom, Observable } from 'rxjs';
 import { authGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 
@@ -8,17 +9,16 @@ describe('authGuard', () => {
     checkSession: ReturnType<typeof vi.fn>;
     isLoggedIn: boolean;
   };
-  let mockRouter: { navigate: ReturnType<typeof vi.fn> };
+  let mockRouter: { navigate: ReturnType<typeof vi.fn>; parseUrl: ReturnType<typeof vi.fn> };
 
-  // CanActivateFn signature requires (route, state) — we pass dummies since the guard ignores them.
   const callGuard = () => authGuard({} as never, {} as never);
 
   beforeEach(() => {
     mockAuth = {
-      checkSession: vi.fn().mockResolvedValue(undefined),
+      checkSession: vi.fn().mockReturnValue(of(null)),
       isLoggedIn: false,
     };
-    mockRouter = { navigate: vi.fn() };
+    mockRouter = { navigate: vi.fn(), parseUrl: vi.fn().mockReturnValue('/login' as unknown as UrlTree) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -31,7 +31,9 @@ describe('authGuard', () => {
   it('should allow access when logged in', async () => {
     mockAuth.isLoggedIn = true;
 
-    const result = await TestBed.runInInjectionContext(() => callGuard());
+    const result = await firstValueFrom(
+      TestBed.runInInjectionContext(() => callGuard()) as Observable<boolean | UrlTree>,
+    );
 
     expect(result).toBe(true);
     expect(mockRouter.navigate).not.toHaveBeenCalled();
@@ -40,16 +42,19 @@ describe('authGuard', () => {
   it('should redirect to /login when session is missing', async () => {
     mockAuth.isLoggedIn = false;
 
-    const result = await TestBed.runInInjectionContext(() => callGuard());
+    const result = await firstValueFrom(
+      TestBed.runInInjectionContext(() => callGuard()) as Observable<boolean | UrlTree>,
+    );
 
-    expect(result).toBe(false);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/login']);
+    expect(mockRouter.parseUrl).toHaveBeenCalledWith('/login');
   });
 
   it('should call checkSession (GET /api/me) before deciding', async () => {
     mockAuth.isLoggedIn = true;
 
-    await TestBed.runInInjectionContext(() => callGuard());
+    await firstValueFrom(
+      TestBed.runInInjectionContext(() => callGuard()) as Observable<boolean | UrlTree>,
+    );
 
     expect(mockAuth.checkSession).toHaveBeenCalled();
   });

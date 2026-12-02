@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
+import { of } from "rxjs";
 import { ChatService } from "./chat.service";
 import { DomainService } from "../../domain/domain.service";
 import { ChatApiService } from "../../services/chat-api.service";
@@ -53,8 +54,8 @@ describe("ChatService", () => {
 
   beforeEach(() => {
     mockProgressService = {
-      updateProgress: vi.fn().mockResolvedValue(undefined),
-      saveExerciseResult: vi.fn().mockResolvedValue(undefined),
+      updateProgress: vi.fn().mockReturnValue(of(undefined)),
+      saveExerciseResult: vi.fn().mockReturnValue(of(undefined)),
     };
     mockDomainService = {
       execute: vi.fn().mockReturnValue({ success: true, action: "test", message: "ok" }),
