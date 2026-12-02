@@ -60,7 +60,7 @@ describe('LegendComponent', () => {
 
   it('should render a "Markers" select with three options', () => {
     const labels = fixture.debugElement.queryAll(By.css('.switch-line'));
-    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markers'));
+    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markery'));
     expect(markersLabel).toBeTruthy();
     const select = markersLabel!.query(By.css('select'));
     expect(select).toBeTruthy();
@@ -73,7 +73,7 @@ describe('LegendComponent', () => {
 
   it('should default to interval-colors', () => {
     const labels = fixture.debugElement.queryAll(By.css('.switch-line'));
-    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markers'));
+    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markery'));
     const select = markersLabel!.query(By.css('select'));
     expect(select!.nativeElement.value).toBe('interval-colors');
   });
@@ -82,7 +82,7 @@ describe('LegendComponent', () => {
     expect(mockState.markerDisplayMode).toBe('interval-colors');
 
     const labels = fixture.debugElement.queryAll(By.css('.switch-line'));
-    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markers'));
+    const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markery'));
     const select = markersLabel!.query(By.css('select'));
 
     // Switch to note-names
@@ -101,7 +101,7 @@ describe('LegendComponent', () => {
   describe('markers select disabled state', () => {
     function getSelect(): HTMLSelectElement {
       const labels = fixture.debugElement.queryAll(By.css('.switch-line'));
-      const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markers'));
+      const markersLabel = labels.find(label => label.nativeElement.textContent?.includes('Markery'));
       return markersLabel!.query(By.css('select'))!.nativeElement;
     }
 

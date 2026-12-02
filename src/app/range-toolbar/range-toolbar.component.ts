@@ -22,11 +22,11 @@ export class RangeToolbarComponent {
   readonly disabled = input(false);
   neckConfig = neckConfig;
   readonly presets: Preset[] = [
-    { label: 'Open', min: 0, max: 4 },
-    { label: '5th Pos.', min: 5, max: 9 },
-    { label: '9th Pos.', min: 9, max: 13 },
-    { label: '12th Pos.', min: 12, max: 16 },
-    { label: 'Full Neck', min: 0, max: neckConfig.numberOfFrets },
+    { label: $localize`:range-preset-open@@range-preset-open:Otwarte`, min: 0, max: 4 },
+    { label: $localize`:range-preset-5th@@range-preset-5th:V pozycja`, min: 5, max: 9 },
+    { label: $localize`:range-preset-9th@@range-preset-9th:IX pozycja`, min: 9, max: 13 },
+    { label: $localize`:range-preset-12th@@range-preset-12th:XII pozycja`, min: 12, max: 16 },
+    { label: $localize`:range-preset-full@@range-preset-full:Pełny gryf`, min: 0, max: neckConfig.numberOfFrets },
     { label: 'Custom', min: 0, max: neckConfig.numberOfFrets }
   ];
 

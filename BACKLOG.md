@@ -232,6 +232,7 @@ OPEN
 ### P24: Ujednolicenie języka interfejsu na polski
 
 **Źródło:** [`plans/ux-ui-audit-2026-10-05.md`](plans/ux-ui-audit-2026-10-05.md) — Problem 6
+**Plan implementacji:** [`plans/p24-i18n-polish-interface.md`](plans/p24-i18n-polish-interface.md)
 
 ## Motivation
 
@@ -239,25 +240,30 @@ Na `/app` dominują angielskie etykiety: „I want to", „Show", „Range", „
 
 ## Solution
 
-Ujednolicić język interfejsu na polski. Nazwać komendy operacyjnie: „Pokaż na gryfie" / „Porównaj skalę i akord". Termin angielski zachować pomocniczo tam, gdzie należy do słownika gitarowego (np. „bend", „slide").
+Użyć `@angular/localize` z `pl-PL` jako source locale. Oznaczyć wszystkie stringi UI atrybutami `i18n` (HTML) i funkcją `$localize` (TypeScript). Terminy gitarowe (bend, slide, fret, interval names) pozostają angielskie.
 
 ## Pliki do zmiany
 
 | Plik | Zmiana |
 |------|--------|
-| `src/app/toolbox/toolbox-builder.component.html` | „I want to" → „Pokaż", „Show" → „Pokaż", „Compare" → „Porównaj" |
-| `src/app/range-toolbar/range-toolbar.component.html` | „Range" → „Zakres", „Custom" → „Własny" |
-| `src/app/legend/legend.component.html` | „Intervals Legend" → „Legenda interwałów", „Markers" → „Markery", opcje select |
-| `src/app/landing-page/landing-page.component.html` | Opisy kart, hero tagline, nagłówki sekcji |
-| `src/app/header/header.component.html` | Ewentualne angielskie etykiety |
-| `src/app/string-toggle/string-toggle.component.ts` | Etykiety/aria-label |
+| `src/app/toolbox/toolbox-builder.component.html` | `i18n` atrybuty dla wszystkich stringów |
+| `src/app/toolbox/toolbox-builder.component.ts` | `$localize` dla `intentDisplayFn` |
+| `src/app/range-toolbar/range-toolbar.component.html` | `i18n` atrybuty |
+| `src/app/range-toolbar/range-toolbar.component.ts` | `$localize` dla presetów |
+| `src/app/legend/legend.component.html` | `i18n` atrybuty |
+| `src/app/landing-page/landing-page.component.html` | `i18n` atrybuty dla całej strony |
+| `src/app/header/header.component.html` | `i18n` dla "AI Chat" |
+| `src/app/string-toggle/string-toggle.component.ts` | `$localize` dla aria-label/title |
+| `angular.json` | Konfiguracja locale `pl-PL` |
 
 ## Kolejność implementacji
 
-1. Przetłumaczyć toolbox (najbardziej widoczny)
-2. Przetłumaczyć legendę i range-toolbar
-3. Przetłumaczyć landing page
-4. Sprawdzić spójność — wszystkie widoki `/app` po polsku
+1. Konfiguracja `@angular/localize` w `angular.json`
+2. Toolbox (najbardziej widoczny)
+3. Range toolbar + Legenda
+4. Landing page
+5. Header + String toggle
+6. Ekstrakcja XLF + weryfikacja
 
 ## MVP
 
@@ -267,16 +273,19 @@ Ujednolicić język interfejsu na polski. Nazwać komendy operacyjnie: „Pokaż
 
 ## Done when
 
-- `I want to` → `Pokaż` / `Porównaj`
+- `I want to` → `Chcę:`
 - `Show` → `Pokaż`
 - `Range` → `Zakres`
 - `Intervals Legend` → `Legenda interwałów`
 - Landing page hero i karty po polsku
 - `npm test` succeeds
+- `npm run build:prod` succeeds
 
 ## Status
 
-OPEN
+IN PROGRESS
+
+## Groomed: 2026-12-02
 
 ---
 

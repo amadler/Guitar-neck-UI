@@ -1,5 +1,5 @@
 <section class="legend-row">
-  <div class="legend-title">Intervals Legend</div>
+  <div class="legend-title" i18n="legend.title@@legend-title">Legenda interwałów</div>
 
   <div class="interval-list">
     @for (interval of allIntervals; track interval) {
@@ -25,13 +25,13 @@
 
   <div class="legend-switches">
     <label class="switch-line">
-      <span>Markers</span>
+      <span i18n="legend.label.markers@@legend-markers">Markery</span>
       <select [value]="markerDisplayMode"
         [disabled]="!hasActiveResult"
         (change)="markerDisplayMode = $any($event.target).value">
-        <option value="interval-colors">Interval colors</option>
-        <option value="note-names">Note names</option>
-        <option value="neutral-dots">Neutral dots</option>
+        <option value="interval-colors" i18n="legend.option.interval-colors@@legend-interval-colors">Kolory interwałów</option>
+        <option value="note-names" i18n="legend.option.note-names@@legend-note-names">Nazwy nut</option>
+        <option value="neutral-dots" i18n="legend.option.neutral-dots@@legend-neutral-dots">Neutralne kropki</option>
       </select>
     </label>
   </div>

@@ -1,5 +1,5 @@
 <div class="range-group">
-  <span class="range-group__label">Range:</span>
+  <span class="range-group__label" i18n="range.label@@range-label">Zakres:</span>
   @for (preset of presets; track preset) {
     <button
       class="range-btn"
@@ -12,7 +12,7 @@
     >
       {{
         preset.label === "Custom"
-          ? "Custom"
+          ? "Własny"
           : "[" + preset.min + "–" + preset.max + "]"
       }}
     </button>
@@ -37,8 +37,8 @@
         [max]="neckConfig.numberOfFrets"
         [disabled]="disabled()"
       />
-      <button class="range-custom__apply" type="button" (click)="applyCustom()" [disabled]="disabled()">
-        Show
+      <button class="range-custom__apply" type="button" (click)="applyCustom()" [disabled]="disabled()" i18n="range.button.show@@range-show">
+        Pokaż
       </button>
     </div>
   }

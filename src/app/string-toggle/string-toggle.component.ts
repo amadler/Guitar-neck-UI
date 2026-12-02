@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Output, ChangeDetectionStrategy, input, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-string-toggle',
   template: `
-    <label class="string-toggle" [attr.title]="stringName() + ' string'">
+    <label class="string-toggle" [attr.title]="stringLabel()">
       <input type="checkbox"
              [checked]="active()"
              [disabled]="disabled()"
              (change)="onToggle($event)"
-             [attr.aria-label]="'Show notes on ' + stringName() + ' string'">
+             [attr.aria-label]="ariaLabel()">
     </label>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +39,15 @@ export class StringToggleComponent {
   readonly disabled = input(false);
 
   readonly stringToggled = output<{ stringIndex: number; active: boolean }>();
+
+  stringLabel(): string {
+    return $localize`:string-toggle.title@@string-toggle-title:${this.stringName()} struna`;
+  }
+
+  ariaLabel(): string {
+    return $localize`:string-toggle.aria@@string-toggle-aria:Pokaż nuty na ${this.stringName()} strunie`;
+  }
+
   onToggle(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.stringToggled.emit({ stringIndex: this.stringIndex(), active: checked });

@@ -1,5 +1,5 @@
 <div class="sentence-toolbox" [class.sentence-toolbox--disabled]="disabled()">
-  <span class="sentence-toolbox__label">I want to:</span>
+  <span class="sentence-toolbox__label" i18n="toolbox.label.intent@@toolbox-intent">Chcę:</span>
 
   <!-- Intent dropdown: Show / Compare / Shape -->
   <app-dropdown
@@ -39,7 +39,7 @@
         (valueChange)="selectedScaleType.set($event)"
       ></app-dropdown>
 
-      <span class="sentence-toolbox__text">on fretboard</span>
+      <span class="sentence-toolbox__text" i18n="toolbox.text.on-fretboard@@toolbox-on-fretboard">na gryfie</span>
     }
 
     <!-- Chord path -->
@@ -59,7 +59,7 @@
         (valueChange)="selectedChordType.set($event)"
       ></app-dropdown>
 
-      <span class="sentence-toolbox__text">on fretboard</span>
+      <span class="sentence-toolbox__text" i18n="toolbox.text.on-fretboard@@toolbox-on-fretboard">na gryfie</span>
     }
 
     <!-- Interval path -->
@@ -79,13 +79,13 @@
         (valueChange)="selectedInterval.set($event)"
       ></app-dropdown>
 
-      <span class="sentence-toolbox__text">on fretboard</span>
+      <span class="sentence-toolbox__text" i18n="toolbox.text.on-fretboard@@toolbox-on-fretboard">na gryfie</span>
     }
   }
 
   <!-- Compare sentence -->
   @if (intent() === "compare") {
-    <span class="sentence-toolbox__text">scale</span>
+    <span class="sentence-toolbox__text" i18n="toolbox.text.scale@@toolbox-scale">skalę</span>
 
     <app-dropdown
       [options]="musicKeys"
@@ -102,7 +102,7 @@
       (valueChange)="compareScaleType.set($event)"
     ></app-dropdown>
 
-    <span class="sentence-toolbox__text">with chord</span>
+    <span class="sentence-toolbox__text" i18n="toolbox.text.with-chord@@toolbox-with-chord">z akordem</span>
 
     <app-dropdown
       [options]="musicKeys"
@@ -128,7 +128,7 @@
         class="sentence-toolbox__chip sentence-toolbox__chip--select"
         (click)="setShapeCategory(shapeCategory() === 'cowboy' ? 'barre' : 'cowboy')"
       >
-        {{ shapeCategory() === 'cowboy' ? 'Cowboy' : 'Barre' }}
+        {{ shapeCategory() === 'cowboy' ? 'Otwarte' : 'Barre' }}
         <span class="sentence-toolbox__arrow">▼</span>
       </button>
     </div>
@@ -147,7 +147,7 @@
 
     <!-- Root key for movable shapes (barre, triad) -->
     @if (shapeCategory() === 'barre') {
-      <span class="sentence-toolbox__text">in</span>
+      <span class="sentence-toolbox__text" i18n="toolbox.text.in-key@@toolbox-in-key">w tonacji</span>
       <app-dropdown
         [options]="musicKeys"
         [displayFn]="keyDisplayFn"
@@ -156,9 +156,9 @@
       ></app-dropdown>
     }
 
-    <span class="sentence-toolbox__text">on fretboard</span>
+    <span class="sentence-toolbox__text" i18n="toolbox.text.on-fretboard@@toolbox-on-fretboard">na gryfie</span>
   }
 
   <!-- Submit button -->
-  <button class="sentence-toolbox__submit" (click)="submit()" [disabled]="disabled()">Show</button>
+  <button class="sentence-toolbox__submit" (click)="submit()" [disabled]="disabled()" i18n="toolbox.button.show@@toolbox-show">Pokaż</button>
 </div>
