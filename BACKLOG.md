@@ -957,7 +957,7 @@ Przepisać warstwę API i komponenty na spójny model Signals:
 
 ## Status
 
-OPEN
+DONE — 2026-12-02
 
 ---
 

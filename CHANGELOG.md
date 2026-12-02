@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- **P52: Migracja API services z `firstValueFrom` + Promises na Observable + Signals** — usunięto `firstValueFrom` ze wszystkich API services (`AuthApiService`, `CredentialsApiService`, `ProgressApiService`); metody zwracają `Observable<T>`. `AuthService` i `ProgressService` subskrybują Observable zamiast `await`. Komponenty auth używają `signal<T>()` zamiast plain properties. Auth guard zwraca `Observable<boolean | UrlTree>`. ([`plans/p52-api-observable-signals.md`](plans/p52-api-observable-signals.md))
+
 ### Added
 - **P53: Beta badge w headerze** — dodano wizualny znacznik `[BETA]` przy logo w headerze (pill, kolor akcentu, uppercase). ([`plans/beta-badge-header.md`](plans/beta-badge-header.md))
 
