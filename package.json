@@ -42,6 +42,7 @@
     "@angular/compiler-cli": "^22.1.5",
     "@angular/localize": "^22.1.5",
     "@compodoc/compodoc": "^2.0.0",
+    "@playwright/test": "^1.65.2",
     "husky": "^9.1.7",
     "istanbul-lib-instrument": "^6.0.3",
     "typescript": "^6.0.3",

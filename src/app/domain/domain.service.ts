@@ -60,8 +60,24 @@ export class DomainService {
       case 'clear-view':       return this.handleClearView();
       case 'resolve-shape':    return this.handleResolveShape(command);
       case 'set-ai-mode':      return this.handleSetAiMode(command);
-      case 'start-exercise':   return this.delegateExercise(this.exerciseService.startExercise(command, this.currentState()));
-      case 'submit-exercise':  return this.delegateExercise(this.exerciseService.submitExercise(this.currentState(), this.exerciseValidator));
+      case 'start-exercise': {
+        const result = this.delegateExercise(this.exerciseService.startExercise(command, this.currentState()));
+        if (result.success) {
+          // Save command parameters for "Spróbuj ponownie" button
+          this.stateSignal.set({
+            ...this.currentState(),
+            lastExerciseCommand: command,
+          });
+        }
+        return result;
+      }
+      case 'submit-exercise': {
+        const result = this.delegateExercise(this.exerciseService.submitExercise(this.currentState(), this.exerciseValidator));
+        if (result.success && result.data.lastExerciseResult) {
+          this.orchestration.displayExerciseFeedback(result.data.lastExerciseResult);
+        }
+        return result;
+      }
       case 'select-note':      return this.delegateExercise(this.exerciseService.selectNote(command, this.currentState()));
       case 'deselect-note':    return this.delegateExercise(this.exerciseService.deselectNote(command, this.currentState()));
       default: return {

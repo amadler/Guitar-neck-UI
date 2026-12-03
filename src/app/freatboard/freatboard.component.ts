@@ -115,6 +115,30 @@ export class FreatboardComponent {
     return note ? note.interval : undefined;
   }
 
+  /**
+   * Returns a tooltip for exercise feedback markers.
+   * - feedback-correct: "{note} (poprawny)"
+   * - feedback-incorrect: "{note} (błędny)"
+   * - feedback-missing: "Pozycja (pominięty)"
+   * - otherwise: empty string (no tooltip)
+   */
+  protected getFeedbackTooltip(stringIndex: number, fret: number): string {
+    const interval = this.getNoteInterval(stringIndex, fret);
+    if (!interval) return '';
+    if (interval === 'feedback-correct') {
+      const noteName = this.getNoteName(stringIndex, fret);
+      return `${noteName} (poprawny)`;
+    }
+    if (interval === 'feedback-incorrect') {
+      const noteName = this.getNoteName(stringIndex, fret);
+      return `${noteName} (błędny)`;
+    }
+    if (interval === 'feedback-missing') {
+      return 'Pozycja (pominięty)';
+    }
+    return '';
+  }
+
   protected isMarkedFret(stringIndex: number, fret: number) {
     const markedFrets = neckConfig.markedFrets;
     return this.strings[stringIndex] === 'D' && markedFrets.includes(fret);

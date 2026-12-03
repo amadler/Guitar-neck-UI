@@ -6,6 +6,7 @@ import { FretboardStateService } from './fretboard-state.service';
 import { ScaleChordState } from '../shared/model/fretboard-snapshot';
 import { MarkerRoleService } from './marker-role.service';
 import { TonalFacadeService } from './tonal-facade.service';
+import { ExerciseResult } from '../domain/state';
 
 /**
  * FretboardOrchestrationService — koordynator pipeline'u wyświetlania koncepcji muzycznych na gryfie.
@@ -115,6 +116,58 @@ export class FretboardOrchestrationService {
       scaleSelection,
       chordSelection,
     );
+  }
+
+  /**
+   * Display exercise feedback on the fretboard after submission.
+   * Shows correct (green), incorrect (red), and missing (orange) markers.
+   * Generates a human-readable summary string.
+   */
+  displayExerciseFeedback(result: ExerciseResult): void {
+    this.clearFretboard();
+
+    const feedbackNotes: GuitarNote[] = [];
+
+    // correct + incorrect: from selectedNotes
+    result.selectedNotes.forEach((pos, i) => {
+      const isCorrect = result.correct[i];
+      feedbackNotes.push({
+        string: pos.string,
+        fret: pos.fret,
+        note: pos.note,
+        visible: true,
+        selected: true,
+        interval: isCorrect ? 'feedback-correct' : 'feedback-incorrect',
+      });
+    });
+
+    // missing: from missingPositions (no note name)
+    if (result.missingPositions) {
+      result.missingPositions.forEach(pos => {
+        feedbackNotes.push({
+          string: pos.string,
+          fret: pos.fret,
+          note: '',
+          visible: true,
+          selected: true,
+          interval: 'feedback-missing',
+        });
+      });
+    }
+
+    // Generate summary
+    const summary = `${result.correctCount} znalezionych, ${result.missingCount ?? 0} pominiętych, ${result.incorrectCount} błędnych`;
+
+    // Create snapshot with exerciseResult + summary
+    const snapshot = this.guitarNeckService.applyHighlightedNotes(
+      feedbackNotes,
+      undefined,
+      null,
+      null,
+      result,
+      summary,
+    );
+    this.guitarNeckService.setSnapshot(snapshot);
   }
 
   // ---- Private helpers ----

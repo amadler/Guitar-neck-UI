@@ -19,6 +19,18 @@
   </section>
   <!-- END: Command Bar -->
 
+  <!-- BEGIN: Exercise Feedback Panel -->
+  @if (hasExerciseFeedback()) {
+    <section class="exercise-feedback-panel">
+      <span class="exercise-feedback-panel__summary">{{ exerciseSummary() }}</span>
+      <div class="exercise-feedback-panel__actions">
+        <button class="btn btn--secondary" type="button" (click)="retryExercise()">Spróbuj ponownie</button>
+        <button class="btn btn--primary" type="button" (click)="continueAfterExercise()">Kontynuuj</button>
+      </div>
+    </section>
+  }
+  <!-- END: Exercise Feedback Panel -->
+
   <!-- BEGIN: Fretboard Section -->
   <section class="fretboard-section">
     <div id="guitar-neck-container">

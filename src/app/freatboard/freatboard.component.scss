@@ -293,3 +293,28 @@
   background-color: var(--guitar-neck-marker-bg-color);
   color: var(--guitar-neck-marker--color);
 }
+
+/* ---- Exercise feedback markers ---- */
+/* Correct selection — green filled circle with checkmark */
+.fretboard__dot--feedback-correct {
+  background-color: var(--feedback-correct);
+  border: 2px solid color-mix(in srgb, var(--feedback-correct) 70%, black 30%);
+  color: white;
+  box-shadow: 0 0 0 2px rgba(46, 160, 67, 0.3);
+}
+
+/* Incorrect selection — red circle with border and cross */
+.fretboard__dot--feedback-incorrect {
+  background-color: transparent;
+  border: 2px solid var(--feedback-incorrect);
+  color: var(--feedback-incorrect);
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2);
+}
+
+/* Missing expected note — orange dashed circle */
+.fretboard__dot--feedback-missing {
+  background-color: transparent;
+  border: 2px dashed var(--feedback-missing);
+  color: var(--feedback-missing);
+  box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.2);
+}

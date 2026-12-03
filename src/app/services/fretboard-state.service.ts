@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { GuitarNote } from '../shared/model/guitarNote';
 import { FretboardSnapshot, ScaleChordState } from '../shared/model/fretboard-snapshot';
 import { MusicSelection } from '../shared/model/music-selection';
+import { ExerciseResult } from '../domain/state';
 
 @Injectable({ providedIn: 'root' })
 export class FretboardStateService {
@@ -41,13 +42,15 @@ export class FretboardStateService {
     intervalMap?: Map<string, string>,
     currentSelection?: MusicSelection | null,
     scaleChordState?: ScaleChordState | null,
+    exerciseResult?: ExerciseResult | null,
+    summary?: string | null,
   ): FretboardSnapshot {
-    return this.buildSnapshot(notesToShow, intervalMap, currentSelection, scaleChordState);
+    return this.buildSnapshot(notesToShow, intervalMap, currentSelection, scaleChordState, exerciseResult, summary);
   }
 
   /** Create a snapshot with all notes hidden. */
   hideAllNotes(): FretboardSnapshot {
-    return this.buildSnapshot([], undefined, null, null);
+    return this.buildSnapshot([], undefined, null, null, undefined, undefined);
   }
 
   /** Create a snapshot with all notes visible (but not selected). */
@@ -82,6 +85,8 @@ export class FretboardStateService {
     intervalMap?: Map<string, string>,
     currentSelection?: MusicSelection | null,
     scaleChordState?: ScaleChordState | null,
+    exerciseResult?: ExerciseResult | null,
+    summary?: string | null,
   ): FretboardSnapshot {
     const highlightedSet = new Set(
       highlightedNotes.map(n => `${n.string}-${n.fret}`)
@@ -105,6 +110,8 @@ export class FretboardStateService {
       hasActiveResult: highlightedNotes.length > 0,
       currentSelection: currentSelection ?? null,
       scaleChordState: scaleChordState ?? null,
+      exerciseResult: exerciseResult ?? undefined,
+      summary: summary ?? undefined,
     };
   }
 }
