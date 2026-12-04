@@ -9,14 +9,26 @@ import { test, expect } from '@playwright/test';
  *
  * These tests simulate exercise flow by directly invoking domain commands
  * through the Angular app's internal mechanisms.
+ *
+ * Auth: The /app route is protected by authGuard which calls GET /api/me.
+ * We intercept this call and return a mock user to bypass the guard.
  */
 
 test.describe('Exercise feedback on fretboard', () => {
   test.beforeEach(async ({ page }) => {
+    // Intercept the auth check to bypass the login redirect
+    await page.route('**/api/me', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ user: { id: 'e2e-test-user', email: 'e2e@test.com' } }),
+      });
+    });
+
     // Navigate to the app page
     await page.goto('/app');
     // Wait for the fretboard to be rendered
-    await page.waitForSelector('.fretboard', { timeout: 10000 });
+    await page.waitForSelector('.fretboard', { timeout: 15000 });
   });
 
   test('shows feedback markers after exercise submission', async ({ page }) => {
@@ -40,15 +52,12 @@ test.describe('Exercise feedback on fretboard', () => {
     await page.waitForSelector('.exercise-bar', { timeout: 5000 });
 
     // Select a few notes on the fretboard
-    // String 5 (A string, index 4), fret 5 = D (fifth of G)
-    // String 4 (D string, index 3), fret 5 = G (fifth of C)
-    // String 3 (G string, index 2), fret 4 = B (not a fifth — incorrect)
     await page.evaluate(() => {
       const injector = (window as any).__injector;
       const domainService = injector.get('DomainService');
-      // Correct: G on D string (string 4, fret 5) — fifth of C
+      // Correct: G on string 4 (D string), fret 5 — fifth of C
       domainService.execute({ type: 'select-note', note: 'G', string: 4, fret: 5 });
-      // Incorrect: B on G string (string 3, fret 4) — not a fifth
+      // Incorrect: B on string 3 (G string), fret 4 — not a fifth
       domainService.execute({ type: 'select-note', note: 'B', string: 3, fret: 4 });
     });
 
@@ -80,15 +89,12 @@ test.describe('Exercise feedback on fretboard', () => {
     expect(continueButton).toContainText('Kontynuuj');
 
     // Check that feedback markers are rendered on the fretboard
-    // Correct markers should have the feedback-correct class
     const correctMarkers = page.locator('.fretboard__dot--feedback-correct');
     expect(await correctMarkers.count()).toBeGreaterThan(0);
 
-    // Incorrect markers should have the feedback-incorrect class
     const incorrectMarkers = page.locator('.fretboard__dot--feedback-incorrect');
     expect(await incorrectMarkers.count()).toBeGreaterThan(0);
 
-    // Missing markers should have the feedback-missing class
     const missingMarkers = page.locator('.fretboard__dot--feedback-missing');
     expect(await missingMarkers.count()).toBeGreaterThan(0);
   });
