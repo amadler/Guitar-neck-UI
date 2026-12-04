@@ -1,10 +1,10 @@
 import { Page, Locator } from '@playwright/test';
+import { mockAuthResponse } from '../helpers/auth.helper';
 
 /** Escape special regex characters in a string. */
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-import { mockAuthResponse } from '../helpers/auth.helper';
 
 export class LoginPage {
   constructor(private page: Page) {}
