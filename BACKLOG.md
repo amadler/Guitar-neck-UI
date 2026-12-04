@@ -173,7 +173,7 @@ Szczegółowy plan: [`plans/exercise-result-on-fretboard.md`](plans/exercise-res
 
 ## Status
 
-OPEN
+DONE (2026-12-04)
 
 ---
 

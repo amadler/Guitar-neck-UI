@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- **P22: Wynik ćwiczenia na gryfie** — po submisie ćwiczenia gryf pokazuje kolorowe markery feedbacku: zielone (poprawne), czerwone (błędne), pomarańczowe (pominięte). Panel podsumowania nad gryfem z liczbami i przyciskami "Kontynuuj" (czyści feedback) / "Spróbuj ponownie" (restartuje ćwiczenie). Tooltipy dla markerów feedbacku. ([`plans/exercise-result-on-fretboard.md`](plans/exercise-result-on-fretboard.md))
+
 ### Fixed
 - **P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)** — dodano mapowanie `STRING_LABELS` w `StringToggleComponent` i `FreatboardComponent`: struna 1 (cienkie E) oznaczona jako "E (wysokie)", struna 6 (grube E) jako "E (niskie)". Zaktualizowano `aria-label`, `title` oraz widoczne etykiety na gryfie. ([`BACKLOG.md`](BACKLOG.md))
 
