@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **P54: Smoke test suite E2E** — 8 smoke testów (31 testów) pokrywających krytyczne ścieżki: auth & navigation (9 testów), app shell (8), scale display (3), chord display (2), interval display (2), shape display (2), compare mode (2), settings (3). Page Objects (`AppShellPage`, `LoginPage`), helper auth (`mockAuthResponse`). Story documents dla każdego testu. Testy są prawdziwymi E2E przez UI, bez `page.evaluate()`. ([`plans/smoke-test-plan.md`](plans/smoke-test-plan.md))
 - **P22: Wynik ćwiczenia na gryfie** — po submisie ćwiczenia gryf pokazuje kolorowe markery feedbacku: zielone (poprawne), czerwone (błędne), pomarańczowe (pominięte). Panel podsumowania nad gryfem z liczbami i przyciskami "Kontynuuj" (czyści feedback) / "Spróbuj ponownie" (restartuje ćwiczenie). Tooltipy dla markerów feedbacku. ([`plans/exercise-result-on-fretboard.md`](plans/exercise-result-on-fretboard.md))
 
 ### Fixed

@@ -994,3 +994,31 @@ Dodać `<span class="app-brand__badge">Beta</span>` za nazwą logo w headerze, z
 ## Status
 
 DONE — 2026-12-02 (branch: `feature/beta-badge-header`, merge: `master`)
+
+---
+
+### P54: Smoke test suite E2E (8 spec files, 31 testów)
+
+**Źródło:** [`plans/smoke-test-plan.md`](plans/smoke-test-plan.md)
+
+## Motivation
+
+Aplikacja nie miała żadnych E2E testów poza jednym testem exercise-feedback. Brakowało zabezpieczenia przed regresją na krytycznych ścieżkach — auth, główny szkielet UI, kluczowi aktorzy (scale, chord, interval, shape, compare) oraz strona ustawień.
+
+## Solution
+
+Dodano 8 smoke testów E2E (31 testów) z story documents, page objects i helperem auth. Testy są prawdziwymi E2E — przechodzą przez UI (klikanie, dropdowny, formularze), nie używają `page.evaluate()`. Jedyny mock: `GET /api/me` do bypassu auth guard.
+
+## Pliki
+
+| Kategoria | Pliki |
+|-----------|-------|
+| Smoke specs | `e2e/smoke/001-auth-navigation.spec.ts` — `008-settings.spec.ts` |
+| Story docs | `e2e/stories/STORY-001-auth-navigation.md` — `STORY-008-settings.md` |
+| Page Object | `e2e/pages/app-shell.page.ts` (LoginPage + AppShellPage) |
+| Helper | `e2e/helpers/auth.helper.ts` |
+| Plan | `plans/smoke-test-plan.md` |
+
+## Status
+
+DONE — 2026-12-04 (branch: `feature/smoke-tests`, merge: `master`)
