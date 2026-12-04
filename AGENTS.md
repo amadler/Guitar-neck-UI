@@ -75,6 +75,7 @@ Use skill: **close-backlog-item**
 | **working-with-GIT-repositories** | All git operations (branch, commit, merge, push) |
 | **updating-backlog**              | Creating or updating BACKLOG.md entries          |
 | **audit-project-backlog**         | Periodic cleanup and consistency audit           |
+| **e2e-writing**                  | Write Playwright E2E tests (on demand)           |
 
 ---
 

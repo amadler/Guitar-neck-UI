@@ -24,6 +24,23 @@ if [ "$BRANCH_NAME" = "$DEFAULT_BRANCH" ]; then
   exit 0
 fi
 
+
+# Protect existing E2E spec files from modification
+if echo "$CHANGED_FILES" | grep -qE "e2e/.*\.spec\.ts"; then
+  for file in $CHANGED_FILES; do
+    case "$file" in
+      e2e/*.spec.ts)
+        if git log --oneline HEAD...HEAD~1 -- "$file" 2>/dev/null | grep -q .; then
+          echo "ERROR: Modifying existing E2E test: $file"
+          echo "E2E tests are READ-ONLY. Create a new test file instead."
+          echo "If you must modify it, get user approval first."
+          exit 1
+        fi
+        ;;
+    esac
+  done
+fi
+
 # Enforce branch naming convention
 if ! echo "$BRANCH_NAME" | grep -qE "^(feature|fix|hotfix|chore|refactor)/"; then
   echo "ERROR: Branch name '$BRANCH_NAME' does not follow convention."
