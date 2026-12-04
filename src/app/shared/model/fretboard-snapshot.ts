@@ -1,5 +1,6 @@
 import { MusicSelection } from './music-selection';
 import { GuitarNote } from './guitarNote';
+import { ExerciseResult } from '../../domain/state';
 
 /** Dual selection state when both a scale and a chord are displayed. */
 export interface ScaleChordState {
@@ -19,4 +20,8 @@ export interface FretboardSnapshot {
   readonly hasActiveResult: boolean;
   readonly currentSelection: MusicSelection | null;
   readonly scaleChordState: ScaleChordState | null;
+  /** Exercise feedback result — present after exercise submission. */
+  readonly exerciseResult?: ExerciseResult;
+  /** Human-readable summary of exercise feedback (e.g. "7 znalezionych, 5 pominiętych"). */
+  readonly summary?: string;
 }

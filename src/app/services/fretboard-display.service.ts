@@ -50,6 +50,11 @@ export class FretboardDisplayService {
   getMarkerCssClass(interval: string | undefined): string {
     const snapshot = this.guitarNeckService.currentSnapshot();
 
+    // Exercise feedback markers bypass normal display mode logic
+    if (interval && (interval.startsWith('feedback-correct') || interval.startsWith('feedback-incorrect') || interval.startsWith('feedback-missing'))) {
+      return 'fretboard__dot--' + interval;
+    }
+
     // When a chord relation is active, use role-based coloring instead of interval colors
     if (snapshot?.scaleChordState?.chord) {
       return '';

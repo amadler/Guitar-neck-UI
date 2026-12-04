@@ -91,6 +91,11 @@
   --interval-major-6th: var(--marker-major-6th);
   --interval-minor-7th: var(--marker-minor-7th);
   --interval-major-7th: var(--marker-major-7th);
+
+  // Exercise feedback colors
+  --feedback-correct: rgb(46, 160, 67);      /* green — correct selection */
+  --feedback-incorrect: rgb(220, 53, 69);     /* red — incorrect selection */
+  --feedback-missing: rgb(255, 152, 0);       /* orange — missed expected note */
 }
 
 /* ==========================================================================

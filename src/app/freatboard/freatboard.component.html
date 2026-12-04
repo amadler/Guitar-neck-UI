@@ -62,6 +62,7 @@
                     isReferencePosition(i, 0) ? 'fretboard__dot--reference' : '',
                     !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                   ]"
+                  [attr.title]="getFeedbackTooltip(i, 0)"
                   (click)="fretNoteClicked(i, 0)"
                 >
                   @if (showNoteLabels) {
@@ -115,6 +116,7 @@
                       isReferencePosition(i, fret) ? 'fretboard__dot--reference' : '',
                       !exerciseMode() ? 'fretboard__dot--non-interactive' : '',
                     ]"
+                    [attr.title]="getFeedbackTooltip(i, fret)"
                     (click)="fretNoteClicked(i, fret)"
                   >
                     @if (showNoteLabels) {

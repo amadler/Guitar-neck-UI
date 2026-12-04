@@ -1,4 +1,4 @@
-import { EmphasisSpec } from './commands';
+import { EmphasisSpec, StartExerciseCommand } from './commands';
 
 /**
  * A selected note position on the fretboard.
@@ -121,6 +121,9 @@ export interface DomainState {
 
   /** The result of the last submitted exercise. Cleared when a new exercise starts. */
   lastExerciseResult?: ExerciseResult;
+
+  /** The last start-exercise command — used by the "Spróbuj ponownie" button to restart the exercise. */
+  lastExerciseCommand?: StartExerciseCommand;
 }
 
 /** Default initial state. */

@@ -15,6 +15,7 @@ import { ChatComponent } from '../chat/chat.component';
 import { HeaderComponent } from '../header/header.component';
 import { ChatService } from '../chat/services/chat.service';
 import { LessonRegistryService } from '../services/lesson-registry.service';
+import { FretboardStateService } from '../services/fretboard-state.service';
 
 export type DisplayMode = 'legend' | 'relationship' | null;
 
@@ -41,6 +42,7 @@ export class AppPageComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private chatService = inject(ChatService);
   private lessonRegistry = inject(LessonRegistryService);
+  private guitarNeckService = inject(FretboardStateService);
 
   @ViewChild(ToolboxBuilderComponent) toolbox?: ToolboxBuilderComponent;
 
@@ -61,6 +63,12 @@ export class AppPageComponent implements OnInit, AfterViewInit {
 
   /** Whether the fretboard is in exercise selection mode. */
   exerciseMode = computed(() => this.domainService.currentState().exerciseMode);
+
+  /** Exercise feedback summary text from the current snapshot (e.g. "7 znalezionych, 5 pominiętych"). */
+  exerciseSummary = computed(() => this.guitarNeckService.currentSnapshot()?.summary ?? '');
+
+  /** Whether exercise feedback is currently displayed on the fretboard. */
+  hasExerciseFeedback = computed(() => !!this.guitarNeckService.currentSnapshot()?.exerciseResult);
 
   async ngOnInit(): Promise<void> {
     const lessonId = this.route.snapshot.queryParamMap.get('lesson');
@@ -115,5 +123,18 @@ export class AppPageComponent implements OnInit, AfterViewInit {
    */
   onToolboxEvent(command: DomainCommand): void {
     this.domainService.execute(command);
+  }
+
+  /** Clear exercise feedback and return to the chat view. */
+  continueAfterExercise(): void {
+    this.domainService.execute({ type: 'clear-view' });
+  }
+
+  /** Retry the last exercise with the same parameters. */
+  retryExercise(): void {
+    const lastCmd = this.domainService.currentState().lastExerciseCommand;
+    if (lastCmd) {
+      this.domainService.execute(lastCmd);
+    }
   }
 }
