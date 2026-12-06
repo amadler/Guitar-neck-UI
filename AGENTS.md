@@ -99,7 +99,7 @@ Use skill: **close-backlog-item**
 - **Build prod**: `npm run build:prod`
 - **Run all tests**: `npm test` (Vitest runner)
 - **Compodoc docs**: `npm run compodoc` (serves at localhost:8080)
-- **Deploy**: via Cloudflare Workers — `wrangler.toml` deploys from `dist/guitar-neck-ui/browser` with SPA fallback
+- **Deploy**: via VPS (Virterion) — see [`docs/deployment-process.md`](docs/deployment-process.md)
 
 ## Code Style
 
