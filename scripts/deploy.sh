@@ -26,6 +26,7 @@ echo "  ✅ Frontend built"
 # --- Krok 2: Upload frontendu na VPS ---
 echo ""
 echo "[2/4] Uploading frontend to VPS..."
+ssh "${VPS_HOST}" "mkdir -p ${VPS_FRONTEND_DIR}"
 scp -r dist/guitar-neck-ui/browser/* "${VPS_HOST}:${VPS_FRONTEND_DIR}/"
 echo "  ✅ Frontend uploaded"
 
@@ -35,12 +36,14 @@ echo "[3/4] Updating backend on VPS..."
 ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   set -e
   BACKEND_DIR="/home/deploy/guitarneck/git/guitar-neck-agent"
+  DEPLOY_DIR="/home/deploy/guitarneck"
 
   echo "  Pulling latest code..."
   cd "$BACKEND_DIR"
-  git pull origin main
+  git pull origin master
 
   echo "  Building Docker image..."
+  cd "$DEPLOY_DIR"
   docker compose build backend
 
   echo "  Restarting backend container..."
