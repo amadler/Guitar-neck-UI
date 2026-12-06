@@ -1,7 +1,6 @@
 export const environment = {
   production: true,
-  geminiApiKey: '',
-  apiUrl: 'https://api.guitar-neck.app',
+  apiUrl: 'https://guitar-app.amadler.pl',
   features: {
     chatEnabled: true
   }
