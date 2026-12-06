@@ -26,7 +26,7 @@ Gryf jest centralnym elementem aplikacji. Celem jest wizualne i interaktywne prz
 - **Tonal.js** — lokalny silnik teorii muzyki
 - **LangChain** — framework AI agenta
 - **OpenRouter** — obecny dostawca LLM
-- **Cloudflare Workers** — deployment z SPA routingiem
+- **VPS Virterion** — deployment (Caddy + Docker Compose)
 - **PostgreSQL + Drizzle** — backend (guitar-neck-agent)
 
 ## Szybki start
@@ -63,11 +63,11 @@ npm test                  # Vitest
 
 ## Deployment
 
-Aplikacja deployowana jako **Cloudflare Worker z assetami statycznymi**. Plik [`wrangler.toml`](wrangler.toml) konfiguruje SPA routing.
+Aplikacja deployowana na **VPS Virterion** pod domeną `https://guitar-app.amadler.pl`.
 
-```bash
-npx wrangler deploy        # deploy na Cloudflare Workers
-```
+Stack: **Caddy** (reverse proxy + TLS) → Angular SPA (static) + Node backend (Docker) + PostgreSQL (Docker).
+
+Szczegółowa instrukcja deploymentu i redeploymentu: [`docs/deployment-process.md`](docs/deployment-process.md)
 
 ## Licencja
 

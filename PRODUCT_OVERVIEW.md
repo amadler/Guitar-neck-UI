@@ -98,7 +98,7 @@ Guitar Neck UI to interaktywne narzędzie edukacyjne zaprojektowane, aby pomóc 
 ## Ograniczenia Techniczne
 - AI Chat, wymaga klucza API . Jest podawany przez użytkownika i przechowywany w local storage.
 - Logika teorii muzyki jest obliczana lokalnie przez Tonal.js — nie wymaga backendu
-- Deployment: Cloudflare Pages (https://guitar-neck-ui.madler-andrzej.workers.dev/)
+- Deployment: VPS Virterion (https://guitar-app.amadler.pl/) — szczegóły w [`docs/deployment-process.md`](docs/deployment-process.md)
 
 ## Wsparcie
 - Dokumentacja użytkownika dostępna w aplikacji
