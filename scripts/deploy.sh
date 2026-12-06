@@ -6,7 +6,7 @@
 # ============================================================
 set -euo pipefail
 
-VPS_HOST="deploy@185.204.53.197"
+VPS_HOST="root@185.204.53.197"
 VPS_FRONTEND_DIR="/var/www/guitar-app"
 VPS_BACKEND_DIR="/home/deploy/guitarneck/git/guitar-neck-agent"
 
