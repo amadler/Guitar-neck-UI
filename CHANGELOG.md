@@ -1,31 +1,29 @@
 # Changelog
 
-## Unreleased
+## [0.16.0] — 2026-12-06
 
 ### Added
 - **P54: Smoke test suite E2E** — 8 smoke testów (31 testów) pokrywających krytyczne ścieżki: auth & navigation (9 testów), app shell (8), scale display (3), chord display (2), interval display (2), shape display (2), compare mode (2), settings (3). Page Objects (`AppShellPage`, `LoginPage`), helper auth (`mockAuthResponse`). Story documents dla każdego testu. Testy są prawdziwymi E2E przez UI, bez `page.evaluate()`. ([`plans/smoke-test-plan.md`](plans/smoke-test-plan.md))
 - **P22: Wynik ćwiczenia na gryfie** — po submisie ćwiczenia gryf pokazuje kolorowe markery feedbacku: zielone (poprawne), czerwone (błędne), pomarańczowe (pominięte). Panel podsumowania nad gryfem z liczbami i przyciskami "Kontynuuj" (czyści feedback) / "Spróbuj ponownie" (restartuje ćwiczenie). Tooltipy dla markerów feedbacku. ([`plans/exercise-result-on-fretboard.md`](plans/exercise-result-on-fretboard.md))
-
-### Fixed
-- **P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)** — dodano mapowanie `STRING_LABELS` w `StringToggleComponent` i `FreatboardComponent`: struna 1 (cienkie E) oznaczona jako "E (wysokie)", struna 6 (grube E) jako "E (niskie)". Zaktualizowano `aria-label`, `title` oraz widoczne etykiety na gryfie. ([`BACKLOG.md`](BACKLOG.md))
+- **P41: Utrata stanu lekcji po refreshie** — persystencja stanu sesji w `session_state` (PostgreSQL). Backend: schema Drizzle + endpointy GET/PUT/DELETE `/api/chat/threads/:id/state`. Frontend: `SessionStateService`, auto-zapis z debounce 2s w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`. ([`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md))
+- **P42: Ukryć metronom** — metronom ukryty (`@if (false)` w szablonie), kod pozostaje nienaruszony. Layout bottom-panelu: divider i chat tylko w AI mode — bez czata jedna kolumna. ([`plans/p42-hide-metronome.md`](plans/p42-hide-metronome.md))
+- **P53: Beta badge w headerze** — dodano wizualny znacznik `[BETA]` przy logo w headerze (pill, kolor akcentu, uppercase). ([`plans/beta-badge-header.md`](plans/beta-badge-header.md))
 
 ### Changed
 - **P24: Polski język interfejsu** — ujednolicono język UI na polski przy użyciu `@angular/localize`. Wszystkie kontrolki na `/app` (toolbox, range toolbar, legenda, landing page, header, string toggle) przetłumaczone. Terminy gitarowe (bend, slide, fret, interval names) i brand "Guitar Neck UI" pozostają angielskie. `pl-PL` jako source locale. ([`plans/p24-i18n-polish-interface.md`](plans/p24-i18n-polish-interface.md))
+- **P52: Migracja API services z `firstValueFrom` + Promises na Observable + Signals** — usunięto `firstValueFrom` ze wszystkich API services (`AuthApiService`, `CredentialsApiService`, `ProgressApiService`); metody zwracają `Observable<T>`. `AuthService` i `ProgressService` subskrybują Observable zamiast `await`. Komponenty auth używają `signal<T>()` zamiast plain properties. Auth guard zwraca `Observable<boolean | UrlTree>`. ([`plans/p52-api-observable-signals.md`](plans/p52-api-observable-signals.md))
+- **BACKLOG cleanup** — usunięto wszystkie DONE itemy (P12, P17, P18, P19, P21, P31, P32, P33, P36, P39, P40, P20, P22, P24, P34, P35, P41, P42, P52, P53, P54) — przeniesione do odpowiednich wersji w CHANGELOG.
 
 ### Fixed
+- **P34: Niejednoznaczne etykiety strun E (niskie E vs wysokie E)** — dodano mapowanie `STRING_LABELS` w `StringToggleComponent` i `FreatboardComponent`: struna 1 (cienkie E) oznaczona jako "E (wysokie)", struna 6 (grube E) jako "E (niskie)". Zaktualizowano `aria-label`, `title` oraz widoczne etykiety na gryfie. ([`BACKLOG.md`](BACKLOG.md))
 - **P20: enabledStrings — brak walidacji w selectNote i UI** — dodano walidację `enabledStrings` w `ExerciseService.selectNote()` (zwraca `INVALID_POSITION` dla wyłączonych strun), dodano check `enabledStrings` w `FreatboardComponent.isPhysicalPositionInRange()` (zwraca `false` dla wyłączonych strun), zaktualizowano opisy `enabledStrings` w Zod schematach (`setViewSchema`, `startExerciseSchema`) z mapowaniem indeksów (0=struna 1 ... 5=struna 6). ([`plans/p20-enabledstrings-validation.md`](plans/p20-enabledstrings-validation.md))
-
 - **P35: Przycisk "Wyślij" wyłączony przy starcie lekcji** — dodano `ready` signal w `ChatService` oddzielający gotowość czatu od stanu ładowania. Przycisk "Wyślij" jest enabled od momentu załadowania treści lekcji. Wiadomości wysłane podczas odpowiedzi agenta są kolejkowane i automatycznie wysyłane po zakończeniu strumienia. ([`plans/p35-send-button-disabled-on-lesson-start.md`](plans/p35-send-button-disabled-on-lesson-start.md))
 
-### Changed
-- **P52: Migracja API services z `firstValueFrom` + Promises na Observable + Signals** — usunięto `firstValueFrom` ze wszystkich API services (`AuthApiService`, `CredentialsApiService`, `ProgressApiService`); metody zwracają `Observable<T>`. `AuthService` i `ProgressService` subskrybują Observable zamiast `await`. Komponenty auth używają `signal<T>()` zamiast plain properties. Auth guard zwraca `Observable<boolean | UrlTree>`. ([`plans/p52-api-observable-signals.md`](plans/p52-api-observable-signals.md))
+---
+
+## Unreleased
 
 ### Added
-- **P53: Beta badge w headerze** — dodano wizualny znacznik `[BETA]` przy logo w headerze (pill, kolor akcentu, uppercase). ([`plans/beta-badge-header.md`](plans/beta-badge-header.md))
-
-### Added
-- **P41: Utrata stanu lekcji po refreshie** — persystencja stanu sesji w `session_state` (PostgreSQL). Backend: schema Drizzle + endpointy GET/PUT/DELETE `/api/chat/threads/:id/state`. Frontend: `SessionStateService`, auto-zapis z debounce 2s w `ChatService`, próba restore w `AppPageComponent` przed `startLesson()`. ([`plans/p41-lesson-state-persistence.md`](plans/p41-lesson-state-persistence.md))
-- **P42: Ukryć metronom** — metronom ukryty (`@if (false)` w szablonie), kod pozostaje nienaruszony. Layout bottom-panelu: divider i chat tylko w AI mode — bez czata jedna kolumna. ([`plans/p42-hide-metronome.md`](plans/p42-hide-metronome.md))
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
 - **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))
 - **P45: Brak przejścia z `/app` do lekcji** — dodać wejście do Lesson Mode z `/app`; fix: czyścić stan przy starcie lekcji. ([`BACKLOG.md`](BACKLOG.md))
@@ -35,9 +33,6 @@
 - **P49: `Practice ideas` — decyzja o przyszłości** — usunąć / zostawić / włączyć do lekcji. ([`BACKLOG.md`](BACKLOG.md))
 - **P50: Dwie ścieżki zmiany hasła — decyzja UX** — `/change-password` vs Settings. ([`BACKLOG.md`](BACKLOG.md))
 - **P51: Puste miejsce obok metronomu — layout** — zagospodarować lub nie renderować pustego kontenera. ([`BACKLOG.md`](BACKLOG.md))
-
-### Changed
-- **BACKLOG cleanup** — usunięto wszystkie DONE itemy (P12, P17, P18, P19, P21, P31, P32, P33, P36, P39, P40) — przeniesione do odpowiednich wersji w CHANGELOG. Dodano 11 nowych itemów (P41–P51) z testowania 2026-12-01.
 
 ## [0.15.0] — 2026-11-30
 
