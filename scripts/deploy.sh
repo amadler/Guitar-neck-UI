@@ -23,12 +23,18 @@ npm ci
 npm run build:prod
 echo "  ✅ Frontend built"
 
-# --- Krok 2: Upload frontendu na VPS ---
+# --- Krok 2: Upload frontendu + .env na VPS ---
 echo ""
 echo "[2/4] Uploading frontend to VPS..."
 ssh "${VPS_HOST}" "mkdir -p ${VPS_FRONTEND_DIR}"
 scp -r dist/guitar-neck-ui/browser/* "${VPS_HOST}:${VPS_FRONTEND_DIR}/"
 echo "  ✅ Frontend uploaded"
+
+# --- Upload .env do katalogu produkcyjnego ---
+echo ""
+echo "[2b/4] Uploading .env to production directory..."
+scp "../guitar-neck-agent/.env" "${VPS_HOST}:/home/deploy/guitarneck/.env"
+echo "  ✅ .env uploaded"
 
 # --- Krok 3: Update backendu przez SSH ---
 echo ""
