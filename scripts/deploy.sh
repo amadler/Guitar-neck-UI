@@ -20,7 +20,7 @@ echo "========================================"
 echo ""
 echo "[1/4] Building frontend..."
 cd "$(dirname "$0")/.."
-npm ci
+npm install
 npm run build:prod
 echo "  ✅ Frontend built"
 
