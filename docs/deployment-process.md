@@ -20,7 +20,7 @@ guitar-app.amadler.pl:443
 │  │  Caddy (reverse proxy + TLS)        ││
 │  │  guitar-app.amadler.pl              ││
 │  │                                     ││
-│  │  /*        → /var/www/guitar-app/   ││
+│  │  /*        → /home/deploy/guitarneck/www/guitar-app/   ││
 │  │             (Angular SPA, static)   ││
 │  │  /api/*    → backend:3001           ││
 │  └─────────────┬────────────────────────┘│
@@ -141,7 +141,7 @@ git clone <repo-url> git/guitar-neck-ui
 cd git/guitar-neck-ui
 npm ci
 npm run build:prod
-cp -r dist/guitar-neck-ui/browser/* /var/www/guitar-app/
+cp -r dist/guitar-neck-ui/browser/* /home/deploy/guitarneck/www/guitar-app/
 ```
 
 **Opcja B — build lokalnie + upload:**
@@ -151,7 +151,7 @@ cd /c/code/Guitar-neck-app/Guitar\ neck\ UI
 npm run build:prod
 
 # Upload na VPS:
-scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/var/www/guitar-app/
+scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/home/deploy/guitarneck/www/guitar-app/
 ```
 
 ### 7. Verify
@@ -178,7 +178,7 @@ npm ci
 npm run build:prod
 
 # Upload na VPS
-scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/var/www/guitar-app/
+scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/home/deploy/guitarneck/www/guitar-app/
 ```
 
 ### Backend only (Node agent)
@@ -202,7 +202,7 @@ npm ci
 npm run build:prod
 
 # 2. Upload frontendu
-scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/var/www/guitar-app/
+scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/home/deploy/guitarneck/www/guitar-app/
 
 # 3. SSH i update backendu
 ssh deploy@185.204.53.197
@@ -238,7 +238,7 @@ docker compose up -d --no-deps backend
 # zbuduj konkretny commit:
 git checkout <poprzedni-commit>
 npm run build:prod
-scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/var/www/guitar-app/
+scp -r dist/guitar-neck-ui/browser/* deploy@185.204.53.197:/home/deploy/guitarneck/www/guitar-app/
 ```
 
 ---
@@ -283,6 +283,6 @@ docker compose ps
 | Hostname | `vps47451.virterion.net` |
 | OS | Debian 13 (Trixie) |
 | Domena | `guitar-app.amadler.pl` |
-| Frontend | Caddy static → `/var/www/guitar-app/` |
+| Frontend | Caddy static → `/home/deploy/guitarneck/www/guitar-app/` |
 | Backend | Docker → `backend:3001` |
 | Baza | Docker → `postgres:5432` |
