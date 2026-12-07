@@ -8,7 +8,8 @@ set -euo pipefail
 
 VPS_HOST="root@185.204.53.197"
 VPS_FRONTEND_DIR="/var/www/guitar-app"
-VPS_BACKEND_DIR="/home/deploy/guitarneck/git/guitar-neck-agent"
+VPS_DEPLOY_DIR="/home/deploy/guitarneck"
+VPS_BACKEND_DIR="${VPS_DEPLOY_DIR}/git/guitar-neck-agent"
 
 echo "========================================"
 echo "  Guitar Neck — Deployment v0.16.0"
@@ -23,18 +24,12 @@ npm ci
 npm run build:prod
 echo "  ✅ Frontend built"
 
-# --- Krok 2: Upload frontendu + .env na VPS ---
+# --- Krok 2: Upload frontendu na VPS ---
 echo ""
 echo "[2/4] Uploading frontend to VPS..."
 ssh "${VPS_HOST}" "mkdir -p ${VPS_FRONTEND_DIR}"
 scp -r dist/guitar-neck-ui/browser/* "${VPS_HOST}:${VPS_FRONTEND_DIR}/"
 echo "  ✅ Frontend uploaded"
-
-# --- Upload .env do katalogu produkcyjnego ---
-echo ""
-echo "[2b/4] Uploading .env to production directory..."
-scp "../guitar-neck-agent/.env" "${VPS_HOST}:/home/deploy/guitarneck/.env"
-echo "  ✅ .env uploaded"
 
 # --- Krok 3: Update backendu przez SSH ---
 echo ""
@@ -48,12 +43,31 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   cd "$BACKEND_DIR"
   git pull origin master
 
+  echo "  Copying Caddyfile to production directory..."
+  cp "$BACKEND_DIR/Caddyfile.prod" "$DEPLOY_DIR/Caddyfile"
+
+  echo "  Copying docker-compose to production directory..."
+  cp "$BACKEND_DIR/docker-compose.prod.yml" "$DEPLOY_DIR/docker-compose.yml"
+
+  echo "  Checking .env exists..."
+  if [ ! -f "$DEPLOY_DIR/.env" ]; then
+    echo "  ❌ .env not found at $DEPLOY_DIR/.env"
+    echo "  Create it from template:"
+    echo "    cp $BACKEND_DIR/.env.example $DEPLOY_DIR/.env"
+    echo "    nano $DEPLOY_DIR/.env"
+    exit 1
+  fi
+  echo "  ✅ .env exists"
+
   echo "  Building Docker image..."
   cd "$DEPLOY_DIR"
   docker compose build backend
 
   echo "  Restarting backend container..."
   docker compose up -d --no-deps backend
+
+  echo "  Restarting Caddy (config may have changed)..."
+  docker compose restart caddy
 
   echo "  Checking health..."
   sleep 3
