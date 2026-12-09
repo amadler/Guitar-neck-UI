@@ -134,7 +134,7 @@ export async function processStream(
     const pending = state.pendingMessage.value;
     state.pendingMessage.value = null;
     if (pending) {
-      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave);
+      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave, onInterrupt);
     }
   }
 }

@@ -97,7 +97,10 @@ export class AppPageComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     const action = this.route.snapshot.queryParamMap.get('action');
-    if (!action) return;
+    if (!action) {
+      this.chatService.setActiveService(null);
+      return;
+    }
 
     switch (action) {
       case 'show-pattern':

@@ -68,7 +68,7 @@ test.describe('STORY-009: Thread Separation — pełna weryfikacja kontekstów',
     const assistantMsg = page.locator('app-chat .messages .msg.assistant');
     await expect(assistantMsg).toContainText('Oto skala D-dur na gryfie');
 
-    // Gryf widoczny (komenda show-pattern została przetworzona)
-    await expect(appShell.fretboard).toBeVisible();
+    // Pattern display shows D-dur (komenda show-pattern z root=D została przetworzona)
+    await expect(page.locator('.pattern-card__title')).toContainText('D');
   });
 });

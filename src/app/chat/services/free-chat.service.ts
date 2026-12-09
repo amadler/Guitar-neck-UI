@@ -27,14 +27,25 @@ export class FreeChatService {
   /** Whether this service has been initialized (thread created/restored). */
   private _initialized = false;
 
+  /** Promise shared across concurrent callers during initialization. */
+  private _initPromise: Promise<void> | null = null;
+
   /**
    * Start or resume the Free Chat session.
    * Looks for an existing Free Chat thread in the backend.
    * If found, restores messages. If not, creates a new thread.
+   * Safe to call concurrently — subsequent callers await the same promise.
    */
   async startOrResume(): Promise<void> {
     if (this._initialized) return;
+    if (this._initPromise) return this._initPromise;
 
+    this._initPromise = this._doStartOrResume();
+    await this._initPromise;
+  }
+
+  /** Actual initialization logic, extracted for promise sharing. */
+  private async _doStartOrResume(): Promise<void> {
     try {
       const threadId = await this.sessionState.findFreeChatThread();
       if (threadId) {
@@ -50,6 +61,7 @@ export class FreeChatService {
     }
 
     this._initialized = true;
+    this._initPromise = null;
   }
 
   private get streamState(): StreamState {
@@ -68,6 +80,10 @@ export class FreeChatService {
     if (this.loading()) {
       this._pendingMessage.value = userMessage;
       return;
+    }
+    // Wait for initialization to complete before sending
+    if (!this._initialized && this._initPromise) {
+      await this._initPromise;
     }
     await processStream(
       this.agentApi,
@@ -98,6 +114,7 @@ export class FreeChatService {
   reset(): void {
     this.clearChat();
     this._initialized = false;
+    this._initPromise = null;
   }
 
   private scheduleSave(): void {
