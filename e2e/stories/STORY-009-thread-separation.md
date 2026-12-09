@@ -49,6 +49,18 @@ AND gryf dalej pokazuje C-dur
 WHEN wpisuję "co to za skala?"
 THEN wiadomość się wysyła (przycisk nie jest zablokowany)
 
+## Scenariusz 7: Lekcja → narzędzie → Free Chat — osobne konteksty
+
+GIVEN jestem na landing page
+WHEN klikam "Rozpocznij lekcję" dla "Interwały na gryfie"
+THEN lekcja startuje z własnym threadId i lessonMode=true
+WHEN klikam logo → "Skale i akordy" → "Czat AI"
+  AND wpisuję "Pokaż D-dur" i wysyłam
+THEN Free Chat ma inny threadId niż lekcja
+  AND lessonMode=false
+  AND wiadomość "Pokaż D-dur" pojawia się w czacie
+  AND gryf jest widoczny po komendzie
+
 ## Edge cases
 
 - `/app` bez parametrów — przycisk "Wyślij" nie istnieje (bo czat domyślnie ukryty)
@@ -58,3 +70,4 @@ THEN wiadomość się wysyła (przycisk nie jest zablokowany)
 ## Test coverage
 
 - `e2e/smoke/009-thread-separation.spec.ts`
+- `e2e/regression/009-thread-separation-full.spec.ts`
