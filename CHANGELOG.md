@@ -28,6 +28,7 @@
 
 ### Added
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
+- **P55: Thread Separation — rozdzielenie Free Chat i Lesson** — podział `ChatService` na `FreeChatService` i `LessonChatService` z osobnymi threadId i messages. Fix przycisku „Wyślij" (usunięto `ready` z blokady, `[disabled]="!query.trim()"`). Przycisk „Wyczyść czat" z alertem. Auto-wybór FreeChatService po toggle AI w headerze. `findFreeChatThread()` w `SessionStateService`. ADR 0011. ([`plans/lesson-chat-separation.md`](plans/lesson-chat-separation.md))
 - **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))
 - **P45: Brak przejścia z `/app` do lekcji** — dodać wejście do Lesson Mode z `/app`; fix: czyścić stan przy starcie lekcji. ([`BACKLOG.md`](BACKLOG.md))
 - **P46: `Wyczyść widok` w outputcie modela** — rozdzielić internal tool calls, UI actions i user-facing suggestions. ([`BACKLOG.md`](BACKLOG.md))

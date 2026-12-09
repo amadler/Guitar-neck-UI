@@ -640,7 +640,7 @@ Dwa błędy CRITICAL:
 
 ## Status
 
-GROOMED — ready for implementation
+DONE (2026-12-09, branch `feature/lesson-chat-separation`)
 
 ---
 
