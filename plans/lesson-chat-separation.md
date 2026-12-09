@@ -1,6 +1,6 @@
 # Plan: Rozdzielenie lekcji i swobodnego czatu (Thread Separation)
 
-**Stan:** Draft (2026-12-09)
+**Stan:** Groomed (2026-12-09)
 **Źródło:** Grilling session + testy użytkownika (2 błędy CRITICAL)
 **Powiązane:** ADR 0011, ADR 0010, ADR 0006
 
@@ -170,6 +170,14 @@ User navigates back: ?lesson=intervals
   → LessonChatService.tryRestoreSession() → istnieje → przywraca
   → Lekcja kontynuuje się od miejsca przerwania
 ```
+
+---
+
+## Groomed: 2026-12-09
+
+- BACKLOG.md entry: P55
+- Consistency check: ✅ (zgodne z ADR 0006, ADR 0010, ADR 0011)
+- Groomed by: plan-grooming skill
 
 ---
 
