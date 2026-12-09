@@ -150,16 +150,15 @@ describe("FreeChatService", () => {
   });
 
   it("should set loading to true at start and false at end", async () => {
+    let loadingWasTrue = false;
     mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      loadingWasTrue = service.loading();
       onEvent({ type: "done" });
     });
 
-    const sendPromise = service.send("hello");
+    await service.send("hello");
 
-    expect(service.loading()).toBe(true);
-
-    await sendPromise;
-
+    expect(loadingWasTrue).toBe(true);
     expect(service.loading()).toBe(false);
   });
 });

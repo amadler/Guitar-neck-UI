@@ -77,13 +77,13 @@ export class FreeChatService {
 
   async send(userMessage: string): Promise<void> {
     if (!userMessage.trim()) return;
+    // Ensure initialization completes before checking loading state
+    if (!this._initialized) {
+      await this.startOrResume();
+    }
     if (this.loading()) {
       this._pendingMessage.value = userMessage;
       return;
-    }
-    // Wait for initialization to complete before sending
-    if (!this._initialized && this._initPromise) {
-      await this._initPromise;
     }
     await processStream(
       this.agentApi,
