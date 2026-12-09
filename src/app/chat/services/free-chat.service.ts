@@ -74,6 +74,7 @@ export class FreeChatService {
       userMessage,
       { showUserInput: true, showAssistantOutput: true },
       this.streamState,
+      this.domainService.currentState,
       (command) => this.domainService.execute(command),
       () => this.scheduleSave(),
     );

@@ -1,6 +1,7 @@
 import { WritableSignal } from '@angular/core';
 import { ChatMessage } from '../models';
 import { DomainCommand } from '../../domain/commands';
+import { DomainState } from '../../domain/state';
 import { ChatApiService, ChatBody } from '../../services/chat-api.service';
 import { addMessage, showError, updateLastAssistant, getCommandLabel } from './helpers';
 
@@ -23,6 +24,10 @@ export interface StreamOptions {
  * Shared pipeline for sending messages to the agent and processing the response.
  * Pure function — no service dependencies, all state passed explicitly.
  *
+ * @param getDomainState — getter that returns the latest DomainState snapshot.
+ *   Called lazily when building the ChatBody, so queued messages get the state
+ *   *after* the previous agent response has modified the fretboard.
+ *
  * @returns a save callback for the caller to persist state after changes
  */
 export async function processStream(
@@ -30,6 +35,7 @@ export async function processStream(
   userMessage: string,
   options: StreamOptions,
   state: StreamState,
+  getDomainState: () => DomainState,
   onDomainCommand?: (command: DomainCommand) => void,
   onSave?: () => void,
   onInterrupt?: (waitingForUser: boolean) => void,
@@ -53,6 +59,7 @@ export async function processStream(
       type: state.waitingForUser ? 'resume' : 'message',
       threadId: state.threadId,
       text: userMessage,
+      domainState: getDomainState(),
       lessonMode: state.lessonMode,
       lessonId: state.lessonId ?? undefined,
     };
@@ -127,7 +134,7 @@ export async function processStream(
     const pending = state.pendingMessage.value;
     state.pendingMessage.value = null;
     if (pending) {
-      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, onDomainCommand, onSave);
+      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave);
     }
   }
 }

@@ -145,6 +145,7 @@ export class LessonChatService {
       userMessage,
       { showUserInput: true, showAssistantOutput: true },
       this.streamState,
+      this.domainService.currentState,
       (command) => {
         if (command.type === 'start-exercise') {
           // Track the exercise id for progress reporting when the user submits.
@@ -167,6 +168,7 @@ export class LessonChatService {
       message,
       { showUserInput: false, showAssistantOutput: true },
       this.streamState,
+      this.domainService.currentState,
       (command) => {
         if (command.type === 'start-exercise') {
           this._exerciseId = command.question;
@@ -195,6 +197,7 @@ export class LessonChatService {
       message,
       { showUserInput: false, showAssistantOutput: true },
       this.streamState,
+      this.domainService.currentState,
       (command) => {
         if (command.type === 'start-exercise') {
           this._exerciseId = command.question;
