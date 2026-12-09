@@ -9,6 +9,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "compodoc": "npx compodoc -p tsconfig.json -s",
+    "archive:plan": "node scripts/archive-plan.mjs",
     "prepare": "husky"
   },
   "private": true,
@@ -43,6 +44,7 @@
     "@angular/localize": "^22.1.5",
     "@compodoc/compodoc": "^2.0.0",
     "@playwright/test": "^1.65.2",
+    "adm-zip": "^0.6.1",
     "husky": "^9.1.7",
     "istanbul-lib-instrument": "^6.0.3",
     "typescript": "^6.0.3",

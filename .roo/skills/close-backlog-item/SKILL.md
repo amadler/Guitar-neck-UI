@@ -48,9 +48,13 @@ If the BL entry links to a plan file in /plans/:
 3. If it exists and was created within the last 30 days, reuse it
 4. If none exists or the newest is older than 30 days, create a new one:
    - Name: archived-plans_YYYY-MM-DD.zip (today's date)
-5. Add the plan file to the archive (preserve relative path)
-6. Verify ZIP integrity
-7. Delete the original plan file from /plans/
+5. **Add the plan file to the archive:**
+   ```
+   npm run archive:plan -- plans/<filename>.md
+   ```
+   This uses Node.js (cross-platform) — do NOT use `tar`, `powershell`, or `curl`.
+6. The script automatically verifies ZIP integrity — check for `RESULT=success` in output
+7. Delete the original plan file from /plans/: `del plans\<filename>.md`
 8. Update the BL entry link to point to the archive if needed
 
 Rules:
@@ -59,6 +63,7 @@ Rules:
 - Never archive incomplete plans
 - Verify ZIP before deleting originals
 - Never delete existing archives
+- **Never use `tar`, `powershell`, or `curl`** — use `npm run archive:plan`
 
 ## 5. Update CHANGELOG.md
 

@@ -120,3 +120,18 @@ Use skill: **close-backlog-item**
 - **Node.js:** 20+ (required by project)
 - **Docker:** Available via `docker compose` (for PostgreSQL)
 - **No sandbox** — this is a local Windows machine, not a sandbox or container.
+
+### Shell Compatibility (Windows cmd.exe)
+
+This machine does NOT have Unix tools or PowerShell in PATH. Use ONLY the commands below:
+
+| ✅ Works | ❌ Does NOT work |
+|----------|-----------------|
+| `node`, `npm` | `ssh`, `scp` (not in PATH) |
+| `git` | `curl` (not installed) |
+| `cd`, `dir`, `del`, `mkdir`, `copy`, `move`, `type`, `findstr` | `tar` (not available on Windows) |
+| `npm run archive:plan` (archives plans to ZIP) | `powershell` / `pwsh` (not in PATH) |
+| `npm run build`, `npm test`, `npm start` | `where` (not in PATH) |
+| `npx ...` | `bash`, `grep`, `sed`, `awk`, `chmod` (Unix-only) |
+
+**Rule:** If you need a Unix tool, use a Node.js script or npm script instead. Never try `tar`, `powershell`, `ssh`, or `curl`.
