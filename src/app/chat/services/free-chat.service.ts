@@ -110,7 +110,7 @@ export class FreeChatService {
   private async persistState(): Promise<void> {
     try {
       await this.sessionState.saveSession(this._threadId, {
-        domainState: undefined as any, // Free Chat doesn't save domain state
+        domainState: { mode: 'scale', aiModeEnabled: true } as any, // minimal domain state for Free Chat
         messages: this.messages(),
         lessonId: undefined, // Free Chat has no lessonId
         waitingForUser: this._waitingForUser,
