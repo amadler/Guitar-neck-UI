@@ -50,7 +50,8 @@ test.describe('STORY-009: Thread Separation — pełna weryfikacja kontekstów',
     // expect().toContainText() ma wbudowany timeout 5s — czeka na odpowiedź SSE
 
     // Mamy dokładnie 3 żądania: lekcja start, lekcja odpowiedź, free chat
-    expect(chatRequests.length).toBe(3);
+    // expect.poll() czeka aż tablica osiągnie oczekiwany rozmiar (flakiness guard)
+    await expect.poll(() => chatRequests.length).toBe(3);
 
     // Żądanie 1: lekcja start (auto-generated przez startLesson)
     const lessonStart = chatRequests[0];
