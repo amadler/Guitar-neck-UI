@@ -23,6 +23,9 @@
 
 ## Unreleased
 
+### Fixed
+- **Przycisk "Wyślij" zablokowany w lekcji** — `tryRestoreSession()` nie ustawiało `ready` na `true` (przycisk pozostawał zablokowany po przywróceniu sesji). `startLesson()` nie ustawiało `ready` na `true` przy błędzie fetch. Brak `await` przed `startLesson()` w `ngOnInit`. ([`plans/fix-send-button-disabled.md`](plans/fix-send-button-disabled.md))
+
 ### Added
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
 - **P44: `.bottom-panel__scale-info` redesign** — analiza UX panelu: co stale, co zależne od trybu, co przy braku skali/akordu. ([`BACKLOG.md`](BACKLOG.md))
