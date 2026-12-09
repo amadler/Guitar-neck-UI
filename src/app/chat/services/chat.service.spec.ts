@@ -122,6 +122,41 @@ describe("ChatService", () => {
 
       expect(service.ready()).toBe(true);
     });
+
+    it("should be true after tryRestoreSession when session found", async () => {
+      // Add replaceState to the mock domain service
+      (mockDomainService as any).replaceState = vi.fn();
+      const mockSessionState = {
+        findThreadByLesson: vi.fn().mockResolvedValue('thread-123'),
+        loadSession: vi.fn().mockResolvedValue({
+          domainState: { mode: 'scale' },
+          messages: [{ role: 'assistant', text: 'Witaj w lekcji!' }],
+          lessonId: 'interwaly',
+          waitingForUser: true,
+          exerciseId: null,
+        }),
+        saveSession: vi.fn(),
+        clearSession: vi.fn(),
+      };
+      (service as any).sessionState = mockSessionState;
+
+      const result = await service.tryRestoreSession('interwaly');
+
+      expect(result).toBe(true);
+      expect(service.ready()).toBe(true);
+    });
+
+    it("should be true after startLesson when fetch fails", async () => {
+      globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
+      const mockRegistry = {
+        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
+      };
+      (service as any).lessonRegistry = mockRegistry;
+
+      await service.startLesson('test');
+
+      expect(service.ready()).toBe(true);
+    });
   });
 
   describe("reset", () => {
