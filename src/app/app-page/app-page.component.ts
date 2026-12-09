@@ -82,7 +82,7 @@ export class AppPageComponent implements OnInit, AfterViewInit {
         const restored = await this.chatService.tryRestoreSession(lessonId);
         if (!restored) {
           // No saved state — start a fresh lesson
-          this.chatService.startLesson(lessonId);
+          await this.chatService.startLesson(lessonId);
         }
       }
     }
