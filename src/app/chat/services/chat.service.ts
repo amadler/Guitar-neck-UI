@@ -85,6 +85,9 @@ export class ChatService {
     this._waitingForUser = saved.waitingForUser ?? false;
     this._exerciseId = saved.exerciseId ?? null;
 
+    // Mark chat as ready for user input after session restore
+    this.ready.set(true);
+
     return true;
   }
 
@@ -163,6 +166,8 @@ export class ChatService {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Nieznany błąd';
       this.messages.set([{ role: 'assistant', text: `❌ Nie udało się załadować lekcji "${lesson.title}": ${msg}` }]);
+      // Ensure chat is usable even after load failure
+      this.ready.set(true);
     }
   }
 
