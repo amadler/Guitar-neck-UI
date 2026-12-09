@@ -1,16 +1,15 @@
-import { Injectable, inject, Signal, signal } from '@angular/core';
+import { Injectable, inject, Signal, signal, effect } from '@angular/core';
 import { ChatMessage } from '../models';
 import { FreeChatService } from './free-chat.service';
 import { LessonChatService } from './lesson-chat.service';
 import { DomainService } from '../../domain/domain.service';
 
 /**
- * Facade service that delegates to the appropriate conversation service
- * based on the current application mode.
+ * Facade service that delegates to the appropriate conversation service.
  *
- * - When a lesson is active (via ?lesson=), delegates to LessonChatService
- * - When Free Chat is active (via action=ai-mode or header toggle), delegates to FreeChatService
- * - When in Tool Mode, no service is active (chat hidden)
+ * Auto-selects FreeChatService when aiModeEnabled becomes true and no
+ * explicit override has been set. AppPageComponent can override via
+ * setActiveService() for lesson mode or action=ai-mode.
  */
 @Injectable({ providedIn: 'root' })
 export class ChatService {
@@ -18,15 +17,35 @@ export class ChatService {
   private freeChatService = inject(FreeChatService);
   private lessonChatService = inject(LessonChatService);
 
-  /** The currently active conversation service. Set by AppPageComponent. */
+  private _activeOverride: FreeChatService | LessonChatService | null = null;
+  private _autoSelect = false;
+
+  constructor() {
+    // Auto-select FreeChatService when aiModeEnabled becomes true
+    // and no explicit override was set via setActiveService()
+    effect(() => {
+      const enabled = this.domainService.currentState().aiModeEnabled;
+      if (enabled && !this._autoSelect && !this._activeOverride) {
+        this._autoSelect = true;
+        this._activeOverride = this.freeChatService;
+      } else if (!enabled && this._autoSelect) {
+        this._autoSelect = false;
+        this._activeOverride = null;
+      }
+    });
+  }
+
+  /** The currently active conversation service. */
   get activeService(): FreeChatService | LessonChatService | null {
     return this._activeOverride;
   }
 
-  private _activeOverride: FreeChatService | LessonChatService | null = null;
-
-  /** Set which service is currently active. Called by AppPageComponent. */
+  /**
+   * Set which service is currently active. Called by AppPageComponent.
+   * Passing null clears the override — the auto-select effect will re-evaluate.
+   */
   setActiveService(service: FreeChatService | LessonChatService | null): void {
+    this._autoSelect = false;
     this._activeOverride = service;
   }
 
