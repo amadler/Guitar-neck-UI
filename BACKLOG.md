@@ -657,3 +657,28 @@ Po wejściu do aplikacji część obszaru obok metronomu pozostaje pusta. Do roz
 OPEN
 
 ---
+
+### P56: DomainState snapshot in chat requests — fix agent seeing empty fretboard
+
+**Źródło:** [`plans/p56-domain-state-stream.md`](plans/p56-domain-state-stream.md)
+
+## Motivation
+
+Agent AI opisuje pusty gryf po zmianie widoku (Compare, skala + akord).
+FE nie wysyła `domainState` w body requestu, BE nie zwraca `compareTarget`
+w narzędziu `get_current_view`.
+
+## Rozwiązanie
+
+1. **FE:** `ChatBody.domainState` → required. `processStream()` przyjmuje
+   `domainState` jako parametr i dołącza do body. Call site odczytuje
+   `DomainService.currentState()` tuż przed wysyłką.
+2. **BE:** `get_current_view` zwraca `compareTarget` gdy porównanie jest aktywne.
+3. **Testy:** FE — regresja snapshotu na granicy wysyłki. BE — test
+   `get_current_view` z `compareTarget`.
+
+## Status
+
+OPEN
+
+---

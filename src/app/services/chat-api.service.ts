@@ -14,7 +14,7 @@ export interface ChatBody {
   type: 'message' | 'resume';
   threadId: string;
   text: string;
-  domainState?: DomainState;
+  domainState: DomainState;
   lessonMode: boolean;
   lessonId?: string;
 }
