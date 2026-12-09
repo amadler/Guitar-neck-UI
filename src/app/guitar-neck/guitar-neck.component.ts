@@ -5,7 +5,7 @@ import { GuitarNote } from '../shared/model/guitarNote';
 import { FretboardNotePositionService } from '../services/note.service';
 import { FretboardStateService } from '../services/fretboard-state.service';
 import { DomainService } from '../domain/domain.service';
-import { ChatService } from '../chat/services/chat.service';
+import { LessonChatService } from '../chat/services/lesson-chat.service';
 
 @Component({
   selector: 'app-guitar-neck',
@@ -18,7 +18,7 @@ export class GuitarNeckComponent {
   private noteService = inject(FretboardNotePositionService);
   private guitarNeckService = inject(FretboardStateService);
   private domainService = inject(DomainService);
-  private chatService = inject(ChatService);
+  private lessonChatService = inject(LessonChatService);
 
   neckConfig = neckConfig;
   @ViewChild(FreatboardComponent) freatboardComponent!: FreatboardComponent;
@@ -43,6 +43,6 @@ export class GuitarNeckComponent {
   /** Submit the current exercise for validation and resume the lesson agent. */
   submitExercise(): void {
     this.domainService.execute({ type: 'submit-exercise' });
-    this.chatService.notifyExerciseSubmitted();
+    this.lessonChatService.notifyExerciseSubmitted();
   }
 }

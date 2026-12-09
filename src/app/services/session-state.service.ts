@@ -89,6 +89,36 @@ export class SessionStateService {
     }
   }
 
+  /**
+   * Find the latest Free Chat thread (thread with lessonId=null).
+   * Returns null if no Free Chat thread exists.
+   */
+  async findFreeChatThread(): Promise<string | null> {
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/api/chat/threads/free-chat`,
+        {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+        },
+      );
+
+      if (response.status === 404) {
+        return null;
+      }
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const data = await response.json() as { threadId: string };
+      return data.threadId;
+    } catch {
+      return null;
+    }
+  }
+
   async clearSession(threadId: string): Promise<void> {
     const response = await fetch(
       `${this.baseUrl}/api/chat/threads/${encodeURIComponent(threadId)}/state`,

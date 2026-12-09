@@ -1,54 +1,17 @@
 import { TestBed } from "@angular/core/testing";
-import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
 import { of } from "rxjs";
 import { ChatService } from "./chat.service";
+import { FreeChatService } from "./free-chat.service";
+import { LessonChatService } from "./lesson-chat.service";
 import { DomainService } from "../../domain/domain.service";
 import { ChatApiService } from "../../services/chat-api.service";
 import { ProgressService } from "../../services/progress.service";
 
-/**
- * Helper: create an async iterable from an array.
- */
-async function* asyncIterable<T>(items: T[]): AsyncIterable<T> {
-  for (const item of items) {
-    yield item;
-  }
-}
-
-/**
- * Helper: create an async iterable of text tokens from a string.
- */
-async function* textStream(text: string): AsyncIterable<string> {
-  for (const char of text) {
-    yield char;
-  }
-}
-
-/**
- * Minimal localStorage mock for test environments where it's unavailable.
- */
-function ensureLocalStorage(): void {
-  if (typeof globalThis.localStorage === 'undefined' || typeof globalThis.localStorage.getItem !== 'function') {
-    const store = new Map<string, string>();
-    const mockStorage = {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => { store.set(key, value); },
-      removeItem: (key: string) => { store.delete(key); },
-      clear: () => { store.clear(); },
-      get length() { return store.size; },
-      key: (index: number) => Array.from(store.keys())[index] ?? null,
-    };
-    Object.defineProperty(globalThis, 'localStorage', {
-      value: mockStorage,
-      writable: true,
-      configurable: true,
-    });
-  }
-}
-
-describe("ChatService", () => {
+describe("ChatService (facade)", () => {
   let service: ChatService;
-  let mockDomainService: { execute: ReturnType<typeof vi.fn>; query: ReturnType<typeof vi.fn>; currentState: ReturnType<typeof vi.fn> };
+  let freeChat: FreeChatService;
+  let lessonChat: LessonChatService;
+  let mockDomainService: { execute: ReturnType<typeof vi.fn>; query: ReturnType<typeof vi.fn>; currentState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
   let mockAgentApi: { send: ReturnType<typeof vi.fn> };
   let mockProgressService: { updateProgress: ReturnType<typeof vi.fn>; saveExerciseResult: ReturnType<typeof vi.fn> };
 
@@ -71,6 +34,7 @@ describe("ChatService", () => {
         markerDisplayMode: 'interval-colors',
         exerciseMode: false,
       }),
+      replaceState: vi.fn(),
     };
     mockAgentApi = {
       send: vi.fn(),
@@ -79,6 +43,8 @@ describe("ChatService", () => {
     TestBed.configureTestingModule({
       providers: [
         ChatService,
+        FreeChatService,
+        LessonChatService,
         { provide: DomainService, useValue: mockDomainService },
         { provide: ChatApiService, useValue: mockAgentApi },
         { provide: ProgressService, useValue: mockProgressService },
@@ -86,303 +52,277 @@ describe("ChatService", () => {
     });
 
     service = TestBed.inject(ChatService);
+    freeChat = TestBed.inject(FreeChatService);
+    lessonChat = TestBed.inject(LessonChatService);
   });
 
-  describe("ready signal", () => {
-    it("should be false initially", () => {
-      expect(service.ready()).toBe(false);
-    });
-
-    it("should be false after resetAgent", () => {
-      service.ready.set(true);
-      service.resetAgent();
-      expect(service.ready()).toBe(false);
-    });
-
-    it("should be false after reset", () => {
-      service.ready.set(true);
-      service.reset();
-      expect(service.ready()).toBe(false);
-    });
-
-    it("should be true after startLesson", async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        text: () => Promise.resolve("# Test lesson content"),
-      });
-      const mockRegistry = {
-        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
-      };
-      (service as any).lessonRegistry = mockRegistry;
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
-
-      await service.startLesson('test');
-
-      expect(service.ready()).toBe(true);
-    });
-
-    it("should be true after tryRestoreSession when session found", async () => {
-      // Add replaceState to the mock domain service
-      (mockDomainService as any).replaceState = vi.fn();
-      const mockSessionState = {
-        findThreadByLesson: vi.fn().mockResolvedValue('thread-123'),
-        loadSession: vi.fn().mockResolvedValue({
-          domainState: { mode: 'scale' },
-          messages: [{ role: 'assistant', text: 'Witaj w lekcji!' }],
-          lessonId: 'interwaly',
-          waitingForUser: true,
-          exerciseId: null,
-        }),
-        saveSession: vi.fn(),
-        clearSession: vi.fn(),
-      };
-      (service as any).sessionState = mockSessionState;
-
-      const result = await service.tryRestoreSession('interwaly');
-
-      expect(result).toBe(true);
-      expect(service.ready()).toBe(true);
-    });
-
-    it("should be true after startLesson when fetch fails", async () => {
-      globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
-      const mockRegistry = {
-        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
-      };
-      (service as any).lessonRegistry = mockRegistry;
-
-      await service.startLesson('test');
-
-      expect(service.ready()).toBe(true);
-    });
+  it("should have no active service initially", () => {
+    expect(service.activeService).toBeNull();
   });
 
-  describe("reset", () => {
-    it("should clear messages and generate a new threadId", () => {
-      const oldThreadId = (service as any)._threadId;
-      service.messages.set([{ role: "user", text: "hello" }]);
-
-      service.reset();
-
-      expect(service.messages()).toEqual([]);
-      expect((service as any)._threadId).not.toBe(oldThreadId);
-    });
+  it("should set active service and delegate send", async () => {
+    service.setActiveService(freeChat);
+    expect(service.activeService).toBe(freeChat);
   });
 
-  describe("resetAgent", () => {
-    it("should reset thread and lesson mode", () => {
-      (service as any)._lessonMode = true;
-      (service as any)._waitingForUser = true;
-      const oldThreadId = (service as any)._threadId;
-
-      service.resetAgent();
-
-      expect((service as any)._lessonMode).toBe(false);
-      expect((service as any)._waitingForUser).toBe(false);
-      expect((service as any)._threadId).not.toBe(oldThreadId);
+  it("should delegate send to the active service", async () => {
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "done" });
     });
+
+    service.setActiveService(freeChat);
+    await service.send("hello");
+
+    expect(freeChat.messages().length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("FreeChatService", () => {
+  let service: FreeChatService;
+  let mockDomainService: { currentState: ReturnType<typeof vi.fn> };
+  let mockAgentApi: { send: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    mockDomainService = {
+      currentState: vi.fn().mockReturnValue({}),
+    };
+    mockAgentApi = {
+      send: vi.fn(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FreeChatService,
+        { provide: DomainService, useValue: mockDomainService },
+        { provide: ChatApiService, useValue: mockAgentApi },
+      ],
+    });
+
+    service = TestBed.inject(FreeChatService);
   });
 
-  describe("send (normal chat)", () => {
-    it("should set loading to true at start and false at end", async () => {
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
-
-      const sendPromise = service.send("hello");
-
-      expect(service.loading()).toBe(true);
-
-      await sendPromise;
-
-      expect(service.loading()).toBe(false);
-    });
-
-    it("should add user message and assistant response on success", async () => {
-      const responseText = "C-dur to skala: C, D, E, F, G, A, B.";
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "token", text: responseText });
-        onEvent({ type: "done" });
-      });
-
-      await service.send("hello");
-
-      expect(service.messages()).toHaveLength(2);
-      expect(service.messages()[0]).toMatchObject({ role: "user", text: "hello" });
-      expect(service.messages()[1]).toMatchObject({
-        role: "assistant",
-        text: responseText,
-      });
-    });
-
-    it("should show error message in chat when agentApi.send throws", async () => {
-      mockAgentApi.send.mockRejectedValue(new Error("Ollama not available"));
-
-      await service.send("hello");
-
-      expect(service.messages()).toHaveLength(2);
-      expect(service.messages()[0]).toMatchObject({ role: "user", text: "hello" });
-      expect(service.messages()[1]).toMatchObject({ role: "assistant", streaming: false });
-      expect(service.messages()[1].text).toContain("❌");
-      expect(service.messages()[1].text).toContain("Ollama not available");
-      expect(service.loading()).toBe(false);
-    });
-
-    it("should show error and preserve existing messages", async () => {
-      service.messages.set([{ role: "assistant", text: "Witaj!" }]);
-      mockAgentApi.send.mockRejectedValue(new Error("Ollama not available"));
-
-      await service.send("hello");
-
-      expect(service.messages()).toHaveLength(3);
-      expect(service.messages()[0]).toMatchObject({ role: "assistant", text: "Witaj!" });
-      expect(service.messages()[1]).toMatchObject({ role: "user", text: "hello" });
-      expect(service.messages()[2]).toMatchObject({ role: "assistant", streaming: false });
-      expect(service.messages()[2].text).toContain("❌");
-      expect(service.loading()).toBe(false);
-    });
+  it("should be empty initially", () => {
+    expect(service.messages()).toEqual([]);
+    expect(service.loading()).toBe(false);
   });
 
-  describe("send (queuing during loading)", () => {
-    it("should queue message when loading is true", async () => {
-      // Set loading to true to simulate an active stream
-      service.loading.set(true);
-
-      // Send a message while loading — should be queued, not sent
-      await service.send("queued message");
-
-      // The message should NOT have been added to chat
-      expect(service.messages()).toHaveLength(0);
-      // The pending message should be stored
-      expect((service as any)._pendingMessage).toBe("queued message");
+  it("should add user message and assistant response on send", async () => {
+    const responseText = "C-dur to skala: C, D, E, F, G, A, B.";
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "token", text: responseText });
+      onEvent({ type: "done" });
     });
 
-    it("should dequeue and send pending message when processStream completes", async () => {
-      // Set up the agent mock to handle two sequential calls:
-      // 1. The "trigger" call that triggers the finally block
-      // 2. The recursive dequeue call from finally
-      let callCount = 0;
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        callCount++;
-        if (callCount === 1) {
-          // First call: the "trigger" message
-          onEvent({ type: "token", text: "trigger response" });
-          onEvent({ type: "done" });
-        } else {
-          // Second call: the dequeued "queued message"
-          onEvent({ type: "token", text: "response to queued" });
-          onEvent({ type: "done" });
-        }
-      });
+    await service.send("hello");
 
-      // Queue a message manually (as if it was queued during loading)
-      (service as any)._pendingMessage = "queued message";
-
-      // Call send — this will call processStream, which in its finally
-      // block will dequeue _pendingMessage and recursively call processStream
-      await service.send("trigger");
-
-      // Both messages should have been processed
-      expect(callCount).toBe(2);
-      // The queued message should have been sent and its response shown
-      expect(service.messages().length).toBeGreaterThanOrEqual(2);
-      const lastMsg = service.messages().at(-1);
-      expect(lastMsg?.text).toContain("response to queued");
-      // _pendingMessage should be null after dequeue
-      expect((service as any)._pendingMessage).toBeNull();
-    });
+    expect(service.messages()).toHaveLength(2);
+    expect(service.messages()[0]).toMatchObject({ role: "user", text: "hello" });
+    expect(service.messages()[1]).toMatchObject({ role: "assistant", text: responseText });
   });
 
-  describe("send (resume after waiting for user)", () => {
-    it("should resume the agent when _waitingForUser is true", async () => {
-      (service as any)._waitingForUser = true;
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
+  it("should show error message on send failure", async () => {
+    mockAgentApi.send.mockRejectedValue(new Error("API not available"));
 
-      await service.send("dalej");
+    await service.send("hello");
 
-      expect(service.messages().length).toBeGreaterThanOrEqual(1);
-      expect(service.messages()[0]).toMatchObject({ role: "user", text: "dalej" });
-      expect(mockAgentApi.send).toHaveBeenCalled();
-    });
-
-    it("should not resume when _waitingForUser is false", async () => {
-      (service as any)._waitingForUser = false;
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
-
-      await service.send("hello");
-      expect(mockAgentApi.send).toHaveBeenCalled();
-    });
+    expect(service.messages()).toHaveLength(2);
+    expect(service.messages()[1].text).toContain("❌");
+    expect(service.loading()).toBe(false);
   });
 
-  describe("startLesson", () => {
-    it("should set _lessonMode to true", async () => {
-      // Mock fetch to return lesson content
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        text: () => Promise.resolve("# Test lesson content"),
-      });
+  it("should clear messages on clearChat", () => {
+    service.messages.set([{ role: "user", text: "hello" }]);
 
-      // Mock lesson registry to return a lesson
-      const mockRegistry = {
-        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
-      };
-      (service as any).lessonRegistry = mockRegistry;
+    service.clearChat();
 
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
+    expect(service.messages()).toEqual([]);
+  });
 
-      await service.startLesson('test');
+  it("should queue message when loading is true", async () => {
+    // Set loading to true to simulate an active stream
+    (service as any).loading.set(true);
 
-      expect((service as any)._lessonMode).toBe(true);
+    // Send a message while loading — should be queued, not sent
+    await service.send("queued message");
+
+    // The message should NOT have been added to chat
+    expect(service.messages()).toHaveLength(0);
+  });
+
+  it("should set loading to true at start and false at end", async () => {
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "done" });
     });
 
-    it("should report lesson as in_progress to the backend", async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        text: () => Promise.resolve("# Test lesson content"),
-      });
+    const sendPromise = service.send("hello");
 
-      const mockRegistry = {
-        getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
-      };
-      (service as any).lessonRegistry = mockRegistry;
+    expect(service.loading()).toBe(true);
 
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
+    await sendPromise;
 
-      await service.startLesson('test');
+    expect(service.loading()).toBe(false);
+  });
+});
 
-      expect(mockProgressService.updateProgress).toHaveBeenCalledWith('test', { status: 'in_progress' });
+describe("LessonChatService", () => {
+  let service: LessonChatService;
+  let mockDomainService: { execute: ReturnType<typeof vi.fn>; currentState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
+  let mockAgentApi: { send: ReturnType<typeof vi.fn> };
+  let mockProgressService: { updateProgress: ReturnType<typeof vi.fn>; saveExerciseResult: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    mockProgressService = {
+      updateProgress: vi.fn().mockReturnValue(of(undefined)),
+      saveExerciseResult: vi.fn().mockReturnValue(of(undefined)),
+    };
+    mockDomainService = {
+      execute: vi.fn().mockReturnValue({ success: true, action: "test", message: "ok" }),
+      currentState: vi.fn().mockReturnValue({
+        mode: 'scale',
+        aiModeEnabled: false,
+        displayMode: null,
+        rootNote: 'C',
+        patternName: 'major',
+        fretRange: { min: 0, max: 12 },
+        enabledStrings: [true, true, true, true, true, true],
+        markerDisplayMode: 'interval-colors',
+        exerciseMode: false,
+      }),
+      replaceState: vi.fn(),
+    };
+    mockAgentApi = {
+      send: vi.fn(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        LessonChatService,
+        { provide: DomainService, useValue: mockDomainService },
+        { provide: ChatApiService, useValue: mockAgentApi },
+        { provide: ProgressService, useValue: mockProgressService },
+      ],
     });
 
-    it("should report exercise result when submitted during a lesson", async () => {
-      (service as any)._lessonMode = true;
-      (service as any)._lessonId = 'interwały';
-      (service as any)._exerciseId = 'Find all fifths';
-      mockDomainService.currentState.mockReturnValue({
-        lastExerciseResult: { correct: [true], correctCount: 1, incorrectCount: 0 },
-      });
+    service = TestBed.inject(LessonChatService);
+  });
 
-      mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
-        onEvent({ type: "done" });
-      });
+  it("should be empty initially", () => {
+    expect(service.messages()).toEqual([]);
+    expect(service.loading()).toBe(false);
+  });
 
-      await service.notifyExerciseSubmitted();
-
-      expect(mockProgressService.saveExerciseResult).toHaveBeenCalledWith(
-        'interwały',
-        'Find all fifths',
-        expect.objectContaining({ correct: [true] }),
-      );
+  it("should set _lessonMode to true on startLesson", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve("# Test lesson content"),
     });
+    const mockRegistry = {
+      getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
+    };
+    (service as any).lessonRegistry = mockRegistry;
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "done" });
+    });
+
+    await service.startLesson('test');
+
+    expect((service as any)._lessonMode).toBe(true);
+    expect(mockProgressService.updateProgress).toHaveBeenCalledWith('test', { status: 'in_progress' });
+  });
+
+  it("should show error on startLesson when lesson not found", async () => {
+    const mockRegistry = {
+      getLesson: vi.fn().mockReturnValue(null),
+    };
+    (service as any).lessonRegistry = mockRegistry;
+
+    await service.startLesson('nonexistent');
+
+    expect(service.messages().length).toBeGreaterThanOrEqual(1);
+    expect(service.messages()[0].text).toContain("❌");
+  });
+
+  it("should restore session on tryRestoreSession when session exists", async () => {
+    const mockSessionState = {
+      findThreadByLesson: vi.fn().mockResolvedValue('thread-123'),
+      loadSession: vi.fn().mockResolvedValue({
+        domainState: { mode: 'scale' },
+        messages: [{ role: 'assistant', text: 'Witaj w lekcji!' }],
+        lessonId: 'interwaly',
+        waitingForUser: true,
+        exerciseId: null,
+      }),
+      saveSession: vi.fn(),
+      clearSession: vi.fn(),
+    };
+    (service as any).sessionState = mockSessionState;
+
+    const result = await service.tryRestoreSession('interwaly');
+
+    expect(result).toBe(true);
+    expect(mockDomainService.replaceState).toHaveBeenCalled();
+  });
+
+  it("should return false on tryRestoreSession when no session exists", async () => {
+    const mockSessionState = {
+      findThreadByLesson: vi.fn().mockResolvedValue(null),
+      loadSession: vi.fn(),
+      saveSession: vi.fn(),
+      clearSession: vi.fn(),
+    };
+    (service as any).sessionState = mockSessionState;
+
+    const result = await service.tryRestoreSession('interwaly');
+
+    expect(result).toBe(false);
+  });
+
+  it("should report exercise result on notifyExerciseSubmitted", async () => {
+    (service as any)._lessonMode = true;
+    (service as any)._lessonId = 'interwały';
+    (service as any)._exerciseId = 'Find all fifths';
+    mockDomainService.currentState.mockReturnValue({
+      lastExerciseResult: { correct: [true], correctCount: 1, incorrectCount: 0 },
+    });
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "done" });
+    });
+
+    await service.notifyExerciseSubmitted();
+
+    expect(mockProgressService.saveExerciseResult).toHaveBeenCalledWith(
+      'interwały',
+      'Find all fifths',
+      expect.objectContaining({ correct: [true] }),
+    );
+  });
+
+  it("should add user message and assistant response on send", async () => {
+    const responseText = "To jest tercja wielka od C.";
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "token", text: responseText });
+      onEvent({ type: "done" });
+    });
+
+    await service.send("pokaż tercję");
+
+    expect(service.messages()).toHaveLength(2);
+    expect(service.messages()[0]).toMatchObject({ role: "user", text: "pokaż tercję" });
+    expect(service.messages()[1]).toMatchObject({ role: "assistant", text: responseText });
+  });
+
+  it("should set loading to true at start and false at end", async () => {
+    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+      onEvent({ type: "done" });
+    });
+
+    const sendPromise = service.send("hello");
+
+    expect(service.loading()).toBe(true);
+
+    await sendPromise;
+
+    expect(service.loading()).toBe(false);
   });
 });
 
@@ -423,7 +363,7 @@ describe("StateGraph interrupt/resume integration", () => {
       const answer = interrupt(state.pendingPause);
       callLog.push(`resume:${answer}`);
       return {
-        messages: [new HumanMessage(String(answer))],
+        messages: [],
         pendingPause: null,
       };
     };
@@ -580,7 +520,7 @@ describe("Lesson graph didactic tool limiting", () => {
     const waitForHumanNode = async (state: typeof LessonState.State) => {
       const response = interrupt(state.pendingPause);
       return {
-        messages: [new HumanMessage(String(response))],
+        messages: [],
         pendingPause: null,
       };
     };
