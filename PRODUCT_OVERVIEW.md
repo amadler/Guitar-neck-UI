@@ -98,6 +98,17 @@ Guitar Neck UI to interaktywne narzędzie edukacyjne zaprojektowane, aby pomóc 
 - Logika teorii muzyki jest obliczana lokalnie przez Tonal.js — nie wymaga backendu
 - Deployment: VPS Virterion (https://guitar-app.amadler.pl/) — szczegóły w [`docs/deployment-process.md`](docs/deployment-process.md)
 
+## Repozytoria
+
+Projekt składa się z dwóch repozytoriów:
+
+| Repozytorium | Lokalna ścieżka | Opis |
+|-------------|-----------------|------|
+| **guitar-neck-ui** (to repo) | `c:/code/Guitar-neck-app/Guitar neck UI/` | Frontend Angular — interaktywny gryf, toolbox, czat AI, UI |
+| **guitar-neck-agent** | `c:/code/Guitar-neck-app/guitar-neck-agent/` | Backend Express — API czatu, autoryzacja, persystencja sesji, PostgreSQL |
+
+Backend jest deployowany na VPS jako kontener Docker. Frontend to statyczny Angular SPA serwowany przez Caddy.
+
 ## Wsparcie
 - Dokumentacja użytkownika dostępna w aplikacji
 - Intuicyjny interfejs z podpowiedziami
