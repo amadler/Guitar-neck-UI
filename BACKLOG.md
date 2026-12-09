@@ -682,3 +682,46 @@ w narzędziu `get_current_view`.
 OPEN
 
 ---
+
+### P57: Follow-upy po P55 — 4 bugfixy + poprawka testu 9.7
+
+**Źródło:** Code review FE bd97da24 / BE 7fc4d8b9 — [`plans/verify-code-review-2026-12-09.md`](plans/verify-code-review-2026-12-09.md)
+
+## Motivation
+
+Po wdrożeniu P55 (Thread Separation) znaleziono 4 bugi i 1 słabą asercję testową. Wszystkie to małe zmiany (1-2 linii kodu), ale dotyczą krytycznych ścieżek: zapis stanu sesji, callback interruptu w lekcji, czyszczenie serwisu przy nawigacji, wyścig we Free Chat.
+
+## Skład
+
+### 1. P1 · BE — pierwszy zapis sesji (owner check)
+
+**Plik:** backend (poza tym repo)
+**Zmiana:** Przed zapisem do `session_state` sprawdź właściciela wątku w `chat_threads`.
+**Test:** Dwa konta — użytkownik A zapisuje stan, użytkownik B dostaje 403.
+
+### 2. P1 · Lekcja — brak `onInterrupt` w `send()`
+
+**Pliki:**
+- [`src/app/chat/services/lesson-chat.service.ts:137`](src/app/chat/services/lesson-chat.service.ts:137) — dodać `(waiting) => { this._waitingForUser = waiting; }` do wywołania `processStream()`
+- [`src/app/chat/services/stream-helper.ts:137`](src/app/chat/services/stream-helper.ts:137) — przekazać `onInterrupt` do rekurencyjnego wywołania
+
+### 3. P1 · Nawigacja — brak `setActiveService(null)` przy `/app`
+
+**Plik:** [`src/app/app-page/app-page.component.ts:100`](src/app/app-page/app-page.component.ts:100)
+**Zmiana:** Przed `return` dodać `this.chatService.setActiveService(null);`
+
+### 4. P2 · Free Chat — wyścig `startOrResume()` / `send()`
+
+**Plik:** [`src/app/chat/services/free-chat.service.ts`](src/app/chat/services/free-chat.service.ts)
+**Zmiana:** Dodać `_initPromise`, czekać na niego w `send()` przed wysyłką.
+
+### 5. Test 9.7 — słaba asercja `toBeVisible()`
+
+**Plik:** [`e2e/regression/009-thread-separation-full.spec.ts:72`](e2e/regression/009-thread-separation-full.spec.ts:72)
+**Zmiana:** Zastąpić `await expect(appShell.fretboard).toBeVisible()` asercją sprawdzającą zmianę zawartości (np. root note C → D).
+
+## Status
+
+OPEN
+
+---
