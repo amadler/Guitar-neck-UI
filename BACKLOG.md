@@ -621,6 +621,29 @@ OPEN
 
 ---
 
+### P55: Thread Separation — rozdzielenie Free Chat i Lesson
+
+**Źródło:** [`plans/lesson-chat-separation.md`](plans/lesson-chat-separation.md) + ADR 0011
+
+## Motivation
+
+Dwa błędy CRITICAL:
+1. **Kontekst lekcji wycieka do narzędzi i swobodnego czatu** — po wyjściu z lekcji i wejściu w Skale/Interwały/Compare/Asystent AI, lekcja nadal wpływa na odpowiedzi AI.
+2. **Przycisk „Wyślij" zablokowany po odświeżeniu `/app`** — `ready` nigdy nie jest `true` po wejściu przez `action=ai-mode`.
+
+## Rozwiązanie
+
+- Podział `ChatService` na `FreeChatService` i `LessonChatService` — osobne threadId, messages, stan
+- Fix przycisku „Wyślij": usunąć `ready` z blokady, zostawić `[disabled]="!query.trim()"`
+- Free Chat persistuje do `session_state` (`lessonId=null`), przywracany przy kolejnych wejściach
+- Przycisk „Wyczyść czat" z alertem potwierdzającym
+
+## Status
+
+GROOMED — ready for implementation
+
+---
+
 ### P51: Puste miejsce obok metronomu — layout
 
 **Źródło:** Testowanie 2026-12-01

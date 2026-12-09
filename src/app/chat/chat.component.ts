@@ -1,6 +1,8 @@
 import { Component, inject, effect, ElementRef, ViewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ChatService } from "./services/chat.service";
+import { FreeChatService } from "./services/free-chat.service";
+import { LessonChatService } from "./services/lesson-chat.service";
 import { DomainService } from "../domain/domain.service";
 import { DomainCommand } from "../domain/commands";
 import { parseActionTags, ActionTag, isValidAction } from "./models/action-tag";
@@ -11,8 +13,16 @@ import { renderMarkdown } from "./services/helpers";
   imports: [FormsModule],
   template: `
     <div class="chat">
+      <div class="chat__header">
+        <span class="chat__title">{{ chatTitle() }}</span>
+        @if (isFreeChat()) {
+          <button class="chat__clear-btn" type="button" (click)="confirmClearChat()" title="Wyczyść historię rozmowy">
+            🗑️
+          </button>
+        }
+      </div>
       <div class="messages">
-        @for (msg of chatService.messages(); track $index) {
+        @for (msg of messages(); track $index) {
           <div class="msg" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'" [class.streaming]="msg.streaming">
             @if (msg.reasoning) {
               <div class="reasoning">{{ msg.reasoning }}</div>
@@ -40,12 +50,32 @@ import { renderMarkdown } from "./services/helpers";
       </div>
       <form #f="ngForm" (ngSubmit)="send()">
         <input name="q" [(ngModel)]="query" placeholder="Np. pokaż C-dur" />
-        <button type="submit" [disabled]="!chatService.ready()">Wyślij</button>
+        <button type="submit" [disabled]="!query.trim()">Wyślij</button>
       </form>
     </div>
   `,
   styles: [`
     .chat { height: 400px; display: flex; flex-direction: column; border: 1px solid #ccc; border-radius: 8px; }
+    .chat__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      background: #f5f5f5;
+      border-radius: 8px 8px 0 0;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .chat__clear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .chat__clear-btn:hover { background: #e0e0e0; }
     .messages { flex: 1; overflow-y: auto; padding: 12px; }
     .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; max-width: 80%; }
     .user { background: #1976d2; color: #fff; margin-left: auto; }
@@ -101,6 +131,8 @@ import { renderMarkdown } from "./services/helpers";
 })
 export class ChatComponent {
   chatService = inject(ChatService);
+  freeChatService = inject(FreeChatService);
+  lessonChatService = inject(LessonChatService);
   domainService = inject(DomainService);
   query = "";
 
@@ -115,9 +147,26 @@ export class ChatComponent {
   constructor() {
     // Auto-scroll to bottom when messages change
     effect(() => {
-      this.chatService.messages();
+      this.messages();
       setTimeout(() => this.scrollToBottom());
     });
+  }
+
+  /** Get messages from the currently active service. */
+  get messages() {
+    return this.chatService.activeService?.messages ?? this.freeChatService.messages;
+  }
+
+  /** Determine the title based on which service is active. */
+  chatTitle(): string {
+    if (!this.chatService.activeService) return 'Czat AI';
+    if (this.chatService.activeService === this.lessonChatService) return 'Lekcja';
+    return 'Asystent AI';
+  }
+
+  /** Check if Free Chat is active (for showing clear button). */
+  isFreeChat(): boolean {
+    return this.chatService.activeService === this.freeChatService;
   }
 
   async send() {
@@ -156,6 +205,16 @@ export class ChatComponent {
   /** Restore a fretboard state by re-executing a domain command. */
   restoreHistory(command: DomainCommand): void {
     this.domainService.execute(command);
+  }
+
+  /** Confirm and clear Free Chat history. */
+  confirmClearChat(): void {
+    const confirmed = confirm(
+      'Czy na pewno chcesz wyczyścić historię rozmowy?\n\nStracisz cały dotychczasowy kontekst. Tej operacji nie można cofnąć.'
+    );
+    if (confirmed) {
+      this.freeChatService.clearChat();
+    }
   }
 
   private scrollToBottom(): void {

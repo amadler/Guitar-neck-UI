@@ -14,6 +14,8 @@ import { ToolboxBuilderComponent } from '../toolbox/toolbox-builder.component';
 import { ChatComponent } from '../chat/chat.component';
 import { HeaderComponent } from '../header/header.component';
 import { ChatService } from '../chat/services/chat.service';
+import { FreeChatService } from '../chat/services/free-chat.service';
+import { LessonChatService } from '../chat/services/lesson-chat.service';
 import { LessonRegistryService } from '../services/lesson-registry.service';
 import { FretboardStateService } from '../services/fretboard-state.service';
 
@@ -41,6 +43,8 @@ export class AppPageComponent implements OnInit, AfterViewInit {
   private domainService = inject(DomainService);
   private route = inject(ActivatedRoute);
   private chatService = inject(ChatService);
+  private freeChatService = inject(FreeChatService);
+  private lessonChatService = inject(LessonChatService);
   private lessonRegistry = inject(LessonRegistryService);
   private guitarNeckService = inject(FretboardStateService);
 
@@ -78,11 +82,14 @@ export class AppPageComponent implements OnInit, AfterViewInit {
         // Enable AI mode
         this.domainService.execute({ type: 'set-ai-mode', enabled: true });
 
+        // Set LessonChatService as the active service
+        this.chatService.setActiveService(this.lessonChatService);
+
         // Try to restore a previous session for this lesson
-        const restored = await this.chatService.tryRestoreSession(lessonId);
+        const restored = await this.lessonChatService.tryRestoreSession(lessonId);
         if (!restored) {
           // No saved state — start a fresh lesson
-          await this.chatService.startLesson(lessonId);
+          await this.lessonChatService.startLesson(lessonId);
         }
       }
     }
@@ -90,25 +97,31 @@ export class AppPageComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     const action = this.route.snapshot.queryParamMap.get('action');
-    if (!action || !this.toolbox) return;
+    if (!action) return;
 
     switch (action) {
       case 'show-pattern':
+        if (!this.toolbox) break;
         this.toolbox.setIntent('show');
         this.toolbox.setShowKind('scale');
         this.toolbox.submit();
         break;
       case 'show-intervals':
+        if (!this.toolbox) break;
         this.toolbox.setIntent('show');
         this.toolbox.setShowKind('interval');
         this.toolbox.submit();
         break;
       case 'compare':
+        if (!this.toolbox) break;
         this.toolbox.setIntent('compare');
         this.toolbox.submit();
         break;
       case 'ai-mode':
         this.domainService.execute({ type: 'set-ai-mode', enabled: true });
+        this.chatService.setActiveService(this.freeChatService);
+        // Start or resume Free Chat (restore saved state or create new thread)
+        void this.freeChatService.startOrResume();
         break;
     }
   }

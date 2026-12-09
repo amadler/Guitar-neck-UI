@@ -1,5 +1,26 @@
 # Ubiquitous Language — Guitar Neck Domain
 
+## Conversation Modes (dodane 2026-12-09)
+
+| Term | Definition | Notes |
+|------|------------|-------|
+| **Tool Mode** | A view mode where the fretboard is controlled by the Toolbox (dropdowns, buttons). Chat is hidden. No AI context. The user can toggle AI on later to ask about what they see. | Entry via `action=show-pattern`, `action=show-intervals`, `action=compare`. Does NOT require login. `aiModeEnabled=false`. |
+| **Free Chat** | A persistent conversation thread with the AI assistant. No lesson context. The AI sees the current domain state and answers questions. Has its own thread ID, persists to backend. | Entry via `action=ai-mode` or clicking "Czat AI" in header. Requires login. `aiModeEnabled=true`. Can be cleared on user request with confirmation dialog. |
+| **Free Chat Thread** | A conversation thread for Free Chat mode. Created on first `action=ai-mode`, persisted in `session_state` table with `lessonId=null`. Restored on subsequent visits. | Separate from Lesson Thread. Uses same `session_state` table but without `lessonId`. |
+| **Lesson Thread** | A conversation thread for Lesson mode. Created on `?lesson=` if no saved state exists. Persisted with `lessonId` set. Restored via `tryRestoreSession()`. | Separate from Free Chat Thread. |
+| **Thread Separation** | The principle that Free Chat and Lesson have independent threads, messages, and state. Switching between them preserves both states without interference. | Enforced by having separate thread IDs and separate message arrays in memory. |
+
+## Navigation Intents (dodane 2026-12-09)
+
+| Term | Query Param | Effect |
+|------|-------------|--------|
+| **Show Pattern** | `action=show-pattern` | Opens Tool Mode with the pattern toolbox active. No AI. |
+| **Show Intervals** | `action=show-intervals` | Opens Tool Mode with the interval toolbox active. No AI. |
+| **Compare** | `action=compare` | Opens Tool Mode with the compare toolbox active. No AI. |
+| **AI Mode** | `action=ai-mode` | Opens Free Chat. AI assistant ready to answer questions. |
+| **Start Lesson** | `?lesson=lessonId` | Opens or resumes a Lesson. AI takes control of the fretboard. |
+
+
 ## Session Persistence Concepts (dodane 2026-12-01)
 
 | Term | Definition | Notes |
