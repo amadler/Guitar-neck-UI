@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ChatMessage } from '../models';
+import { DomainService } from '../../domain/domain.service';
 import { ChatApiService } from '../../services/chat-api.service';
 import { SessionStateService } from '../../services/session-state.service';
 import { processStream, StreamState } from './stream-helper';
@@ -11,6 +12,7 @@ import { processStream, StreamState } from './stream-helper';
  */
 @Injectable({ providedIn: 'root' })
 export class FreeChatService {
+  private domainService = inject(DomainService);
   private agentApi = inject(ChatApiService);
   private sessionState = inject(SessionStateService);
 
@@ -72,7 +74,7 @@ export class FreeChatService {
       userMessage,
       { showUserInput: true, showAssistantOutput: true },
       this.streamState,
-      undefined,
+      (command) => this.domainService.execute(command),
       () => this.scheduleSave(),
     );
   }
