@@ -144,4 +144,41 @@ export class AppShellPage {
   dropdown(index: number): Locator {
     return this.dropdowns.nth(index);
   }
+
+  // ── Chat / AI selectors ──
+
+  /** The chat component container. */
+  get chat(): Locator {
+    return this.page.locator('app-chat .chat');
+  }
+
+  /** Chat header title text. */
+  get chatTitle(): Locator {
+    return this.page.locator('.chat__title');
+  }
+
+  /** Chat input field. */
+  get chatInput(): Locator {
+    return this.page.locator('app-chat input[name="q"]');
+  }
+
+  /** Chat send button. */
+  get chatSendButton(): Locator {
+    return this.page.locator('app-chat button[type="submit"]');
+  }
+
+  /** Chat clear button (trash icon). */
+  get chatClearButton(): Locator {
+    return this.page.locator('.chat__clear-btn');
+  }
+
+  /** Chat messages container. */
+  get chatMessages(): Locator {
+    return this.page.locator('app-chat .messages');
+  }
+
+  /** The bottom panel chat wrapper. */
+  get bottomPanelChat(): Locator {
+    return this.page.locator('.bottom-panel__chat');
+  }
 }
