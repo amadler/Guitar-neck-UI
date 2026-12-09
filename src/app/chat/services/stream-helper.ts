@@ -32,6 +32,7 @@ export async function processStream(
   state: StreamState,
   onDomainCommand?: (command: DomainCommand) => void,
   onSave?: () => void,
+  onInterrupt?: (waitingForUser: boolean) => void,
 ): Promise<void> {
   if (state.loading()) return;
   state.loading.set(true);
@@ -90,6 +91,7 @@ export async function processStream(
 
           case 'interrupt':
             state.waitingForUser = event.waitingForUser;
+            onInterrupt?.(event.waitingForUser);
             onSave?.();
             break;
 

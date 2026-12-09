@@ -174,6 +174,7 @@ export class LessonChatService {
         this.domainService.execute(command);
       },
       () => this.scheduleSave(),
+      (waiting) => { this._waitingForUser = waiting; },
     );
   }
 
@@ -201,6 +202,7 @@ export class LessonChatService {
         this.domainService.execute(command);
       },
       () => this.scheduleSave(),
+      (waiting) => { this._waitingForUser = waiting; },
     );
   }
 

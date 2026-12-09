@@ -28,6 +28,8 @@ export class ChatService {
       if (enabled && !this._autoSelect && !this._activeOverride) {
         this._autoSelect = true;
         this._activeOverride = this.freeChatService;
+        // Restore saved Free Chat state (fire-and-forget — idempotent)
+        void this.freeChatService.startOrResume();
       } else if (!enabled && this._autoSelect) {
         this._autoSelect = false;
         this._activeOverride = null;

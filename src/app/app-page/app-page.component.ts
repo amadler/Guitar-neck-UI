@@ -102,18 +102,21 @@ export class AppPageComponent implements OnInit, AfterViewInit {
     switch (action) {
       case 'show-pattern':
         if (!this.toolbox) break;
+        this.chatService.setActiveService(null);
         this.toolbox.setIntent('show');
         this.toolbox.setShowKind('scale');
         this.toolbox.submit();
         break;
       case 'show-intervals':
         if (!this.toolbox) break;
+        this.chatService.setActiveService(null);
         this.toolbox.setIntent('show');
         this.toolbox.setShowKind('interval');
         this.toolbox.submit();
         break;
       case 'compare':
         if (!this.toolbox) break;
+        this.chatService.setActiveService(null);
         this.toolbox.setIntent('compare');
         this.toolbox.submit();
         break;
