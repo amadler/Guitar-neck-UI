@@ -69,6 +69,15 @@ Stack: **Caddy** (reverse proxy + TLS) → Angular SPA (static) + Node backend (
 
 Szczegółowa instrukcja deploymentu i redeploymentu: [`docs/deployment-process.md`](docs/deployment-process.md)
 
+## Repozytoria
+
+Projekt składa się z dwóch repozytoriów:
+
+| Repozytorium | Lokalizacja | Opis |
+|-------------|-------------|------|
+| **guitar-neck-ui** (to repo) | `c:/code/Guitar-neck-app/Guitar neck UI/` | Frontend Angular — interaktywny gryf, toolbox, czat AI |
+| **guitar-neck-agent** | `c:/code/Guitar-neck-app/guitar-neck-agent/` | Backend Express — API czatu, autoryzacja, persystencja sesji |
+
 ## Licencja
 
 Projekt prywatny — nie udostępniony publicznie.
