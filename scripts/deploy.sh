@@ -63,6 +63,8 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   cd "$DEPLOY_DIR"
   docker compose build backend
 
+   echo "  Migrating DB..."
+  docker compose run --rm --build migrate
   echo "  Restarting backend container..."
   docker compose up -d --no-deps backend
 
@@ -70,8 +72,9 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   docker compose restart caddy
 
   echo "  Checking health..."
-  sleep 3
-  curl -sf http://localhost:3001/api/health && echo "  ✅ Backend healthy"
+  curl -fsS --retry 5 --retry-delay 2 --retry-connrefused \
+  https://guitar-app.amadler.pl/api/health
+  echo "  ✅ Backend healthy"
 SSH_CMDS
 echo "  ✅ Backend updated"
 
