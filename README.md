@@ -20,7 +20,7 @@ Gryf jest centralnym elementem aplikacji. Celem jest wizualne i interaktywne prz
 
 ## Stack
 
-- **Angular 19** (standalone components, Signals, OnPush)
+- **Angular 22** (standalone components, Signals, OnPush)
 - **TypeScript** (strict mode)
 - **Vitest** — testy jednostkowe
 - **Tonal.js** — lokalny silnik teorii muzyki

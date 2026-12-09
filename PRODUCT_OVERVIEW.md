@@ -88,11 +88,9 @@ Guitar Neck UI to interaktywne narzędzie edukacyjne zaprojektowane, aby pomóc 
 - **guitar-neck-shared** — npm pakiet z patternami i konfiguracją gryfu
 
 ## Planowany Rozwój
-- Rozszerzenie możliwości AI
-- Wprowadzenie ćwiczeń i zadań
-- Personalizacja doświadczenia użytkownika
-- Rozbudowa metronomu o wizualne akcenty i zapis rytmiczny
-- System progresji ćwiczeń z ocenianiem
+- Dalsze rozszerzenie możliwości AI (lepszy streaming, feedback, struktura lekcji)
+- Udoskonalenie UI/UX na mobile (P30)
+- System sekwencji lekcji (P26)
 - Integracja z tabulaturą
 
 ## Ograniczenia Techniczne

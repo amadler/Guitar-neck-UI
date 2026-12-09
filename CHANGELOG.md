@@ -24,7 +24,7 @@
 ## Unreleased
 
 ### Fixed
-- **Przycisk "Wyślij" zablokowany w lekcji** — `tryRestoreSession()` nie ustawiało `ready` na `true` (przycisk pozostawał zablokowany po przywróceniu sesji). `startLesson()` nie ustawiało `ready` na `true` przy błędzie fetch. Brak `await` przed `startLesson()` w `ngOnInit`. ([`plans/fix-send-button-disabled.md`](plans/fix-send-button-disabled.md))
+- **Przycisk "Wyślij" zablokowany w lekcji** — `tryRestoreSession()` nie ustawiało `ready` na `true` (przycisk pozostawał zablokowany po przywróceniu sesji). `startLesson()` nie ustawiało `ready` na `true` przy błędzie fetch. Brak `await` przed `startLesson()` w `ngOnInit`. ([`plans/debug-send-button.md`](archived-plans_2026-12-02.zip))
 
 ### Added
 - **P43: Cowboy chords — niekompletna lista + barre viz** — audyt kształtów, pełna lista open chords, design wizualizacji barre. ([`BACKLOG.md`](BACKLOG.md))
@@ -36,6 +36,9 @@
 - **P49: `Practice ideas` — decyzja o przyszłości** — usunąć / zostawić / włączyć do lekcji. ([`BACKLOG.md`](BACKLOG.md))
 - **P50: Dwie ścieżki zmiany hasła — decyzja UX** — `/change-password` vs Settings. ([`BACKLOG.md`](BACKLOG.md))
 - **P51: Puste miejsce obok metronomu — layout** — zagospodarować lub nie renderować pustego kontenera. ([`BACKLOG.md`](BACKLOG.md))
+
+### Cleanup
+- **Plans archived** — 5 completed plans archived to [`archived-plans_2026-12-02.zip`](archived-plans_2026-12-02.zip). Documentation fixes: README.md Angular 19→22, PRODUCT_OVERVIEW.md Planowany Rozwój updated, CHANGELOG.md broken link fixed.
 
 ## [0.15.0] — 2026-11-30
 

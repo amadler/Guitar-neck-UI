@@ -1,7 +1,8 @@
 # BACKLOG
 
-> **Stan na:** 2026-12-06 (po release v0.16.0)
+> **Stan na:** 2026-12-09 (po archiwizacji planów)
 > Wszystkie zrealizowane itemy (P20, P22, P24, P34, P35, P41, P42, P52, P53, P54) przeniesione do [`CHANGELOG.md`](CHANGELOG.md).
+> Zarchiwizowano 5 planów do [`archived-plans_2026-12-02.zip`](archived-plans_2026-12-02.zip).
 
 ---
 

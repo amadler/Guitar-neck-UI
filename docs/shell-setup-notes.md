@@ -7,20 +7,20 @@
 
 ## Problemy
 
-| Komenda | Problem | Przyczyna |
-|---------|---------|-----------|
-| `ssh` | 'ssh' is not recognized | Brak OpenSSH w PATH lub niezainstalowany |
-| `curl` | 'curl' is not recognized | Brak curl w systemie |
+| Komenda      | Problem                        | Przyczyna                                                      |
+| ------------ | ------------------------------ | -------------------------------------------------------------- |
+| `ssh`        | 'ssh' is not recognized        | Brak OpenSSH w PATH lub niezainstalowany                       |
+| `curl`       | 'curl' is not recognized       | Brak curl w systemie                                           |
 | `powershell` | 'powershell' is not recognized | PowerShell nie w PATH (możliwe że `pwsh` zamiast `powershell`) |
-| `where` | 'where' is not recognized | `where` istnieje w cmd.exe, ale nie w PATH |
+| `where`      | 'where' is not recognized      | `where` istnieje w cmd.exe, ale nie w PATH                     |
 
 ## Działające narzędzia
 
-| Komenda | Status |
-|---------|--------|
-| `node` | ✅ v25.6.0 |
-| `npm` | ✅ dostępny |
-| `git` | ✅ dostępny |
+| Komenda | Status     |
+| ------- | ---------- |
+| `node`  | ✅ v25.6.0  |
+| `npm`   | ✅ dostępny |
+| `git`   | ✅ dostępny |
 
 ## Zainstalowane pakiety npm (globalne)
 
@@ -52,3 +52,41 @@ Lub zainstalowanego `httpie`:
 ```bash
 # httpie wymaga aby być w PATH — może trzeba dodać %APPDATA%\npm do PATH
 npx httpie GET https://guitar-app.amadler.pl/api/health
+
+
+
+
+inne błędy:
+
+cd /d "c:\code\Guitar-neck-app\Guitar neck UI" && powershell -Command "Compress-Archive -Path plans/fix-send-button-disabled.md -Update -DestinationPath archived-plans_2026-12-02.zip"
+
+'powershell' is not recognized as an internal or external command,
+operable program or batch file.
+
+cd /d "c:\code\Guitar-neck-app\Guitar neck UI" && tar -rf archived-plans_2026-12-02.zip plans/fix-send-button-disabled.md 2>&1 && del plans\fix-send-button-disabled.md
+
+'tar' is not recognized as an internal or external command,
+operable program or batch file.
+
+
+Tak nie moożesz zipować. Zainstaluj paczkę:
+
+node -e "
+const fs = require('fs');
+const AdmZip = require('adm-zip');
+try {
+  const zip = new AdmZip('archived-plans_2026-12-02.zip');
+  const entries = zip.getEntries();
+  console.log('Entries count:', entries.length);
+  if (entries.length === 0) {
+    console.log('Archive is empty or unreadable');
+    // Try reading raw
+    const buf = fs.readFileSync('archived-plans_2026-12-02.zip');
+    console.log('File size:', buf.length, 'bytes');
+    console.log('First bytes:', buf.slice(0, 4).toString('hex'));
+  }
+} catch(e) {
+  console.log('Error:', e.message);
+  const buf = fs.readFileSync('archived-plans_2026-12-02.zip');
+  console.log('File size:', buf.length, 'bytes');
+}
