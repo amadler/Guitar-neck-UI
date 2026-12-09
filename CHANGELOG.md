@@ -24,6 +24,7 @@
 ## Unreleased
 
 ### Fixed
+- **P57: Follow-upy po P55 — 4 bugfixy + poprawka testu 9.7** — `LessonChatService.send()` przekazuje `onInterrupt` (również dla wiadomości z kolejki). `ngAfterViewInit()` czyści aktywny serwis tylko gdy brak zarówno `action` jak i `lesson`. `FreeChatService.send()` czeka na `startOrResume()` przed sprawdzeniem `loading()`. BE: owner check dla pierwszego zapisu `session_state` (sprawdza `chat_threads.userId`). ([`plans/verify-code-review-2026-12-09.md`](archived-plans_2026-12-09.zip))
 - **Przycisk "Wyślij" zablokowany w lekcji** — `tryRestoreSession()` nie ustawiało `ready` na `true` (przycisk pozostawał zablokowany po przywróceniu sesji). `startLesson()` nie ustawiało `ready` na `true` przy błędzie fetch. Brak `await` przed `startLesson()` w `ngOnInit`. ([`plans/debug-send-button.md`](archived-plans_2026-12-02.zip))
 
 ### Added

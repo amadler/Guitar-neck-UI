@@ -722,6 +722,6 @@ Po wdrożeniu P55 (Thread Separation) znaleziono 4 bugi i 1 słabą asercję tes
 
 ## Status
 
-OPEN
+DONE (2026-12-09)
 
 ---
