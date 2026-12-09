@@ -19,8 +19,8 @@ test.describe('STORY-009: Thread Separation — pełna weryfikacja kontekstów',
     // Kliknięcie "Rozpocznij lekcję" → nawigacja do /app?lesson=interwaly
     // → AppPageComponent.ngOnInit() → LessonChatService.startLesson()
     // → POST /api/chat z lessonMode: true
+    // waitForLoadState('networkidle') czeka aż wszystkie żądania (w tym /api/chat) zakończone
     await landingPage.startLesson(0);
-    await page.waitForTimeout(1000); // Poczekaj na zapisanie stanu (debounce 2s)
 
     // ── Act — krok 3: kliknij logo (powrót do landing page) ──────────
     await landingPage.clickBrand();
@@ -28,20 +28,19 @@ test.describe('STORY-009: Thread Separation — pełna weryfikacja kontekstów',
     // ── Act — krok 4: kliknij "Skale i akordy" (feature card index 0) ─
     // → /app?action=show-pattern → tool mode, C-dur na gryfie
     await landingPage.clickFeatureCard(0);
-    await page.waitForTimeout(300);
 
     // ── Act — krok 5: kliknij "Czat AI" w headerze ───────────────────
     // → aiModeEnabled = true → ChatService auto-selects FreeChatService
     await appShell.aiToggle.click();
-    await page.waitForTimeout(300);
+    await expect(appShell.chat).toBeVisible();
 
     // ── Act — krok 6: wyślij "Pokaż D-dur" ───────────────────────────
     // → FreeChatService.send() → POST /api/chat z lessonMode: false
     await appShell.chatInput.fill('Pokaż D-dur');
     await appShell.chatSendButton.click();
-    await page.waitForTimeout(1000); // Poczekaj na odpowiedź SSE
 
     // ── Assert ───────────────────────────────────────────────────────
+    // expect().toContainText() ma wbudowany timeout 5s — czeka na odpowiedź SSE
 
     // Mamy dokładnie 2 żądania: lekcja + free chat
     expect(chatRequests.length).toBe(2);
@@ -65,7 +64,7 @@ test.describe('STORY-009: Thread Separation — pełna weryfikacja kontekstów',
     const userMsg = page.locator('app-chat .messages .msg.user');
     await expect(userMsg).toContainText('Pokaż D-dur');
 
-    // Odpowiedź asystenta widoczna w czacie
+    // Odpowiedź asystenta widoczna w czacie (expect czeka do 5s)
     const assistantMsg = page.locator('app-chat .messages .msg.assistant');
     await expect(assistantMsg).toContainText('Oto skala D-dur na gryfie');
 
