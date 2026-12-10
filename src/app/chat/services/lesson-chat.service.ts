@@ -260,7 +260,7 @@ export class LessonChatService {
         lessonId: this._lessonId,
         waitingForUser: this._waitingForUser,
         exerciseId: this._exerciseId,
-        interruptIds: this._interruptIds.length > 0 ? this._interruptIds : undefined,
+        interruptIds: this._interruptIds,
       });
     } catch {
       // Session persistence is best-effort — ignore backend failures.

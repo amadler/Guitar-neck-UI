@@ -63,7 +63,7 @@ export async function processStream(
       domainState: getDomainState(),
       lessonMode: state.lessonMode,
       lessonId: state.lessonId ?? undefined,
-      resume: state.interruptIds.length > 0 ? [...state.interruptIds] : undefined,
+      resume: state.waitingForUser && state.interruptIds.length > 0 ? [...state.interruptIds] : undefined,
     };
 
     const onEvent = (event: import("../../services/chat-api.service").AgentEvent): void => {

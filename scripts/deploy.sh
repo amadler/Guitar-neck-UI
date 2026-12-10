@@ -12,28 +12,21 @@ VPS_DEPLOY_DIR="/home/deploy/guitarneck"
 VPS_BACKEND_DIR="${VPS_DEPLOY_DIR}/git/guitar-neck-agent"
 
 echo "========================================"
-echo "  Guitar Neck — Deployment v0.16.0"
+echo "  Guitar Neck — Deployment v0.17.0"
 echo "  Target: $VPS_HOST"
 echo "========================================"
 
 # --- Krok 1: Frontend build ---
 echo ""
-echo "[1/4] Building frontend..."
+echo "[1/5] Building frontend..."
 cd "$(dirname "$0")/.."
 npm install
 npm run build:prod
 echo "  ✅ Frontend built"
 
-# --- Krok 2: Upload frontendu na VPS ---
+# --- Krok 2: Update backendu przez SSH (przed frontendem!) ---
 echo ""
-echo "[2/4] Uploading frontend to VPS..."
-ssh "${VPS_HOST}" "mkdir -p ${VPS_FRONTEND_DIR}"
-scp -r dist/guitar-neck-ui/browser/* "${VPS_HOST}:${VPS_FRONTEND_DIR}/"
-echo "  ✅ Frontend uploaded"
-
-# --- Krok 3: Update backendu przez SSH ---
-echo ""
-echo "[3/4] Updating backend on VPS..."
+echo "[2/5] Updating backend on VPS (before frontend)..."
 ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   set -e
   BACKEND_DIR="/home/deploy/guitarneck/git/guitar-neck-agent"
@@ -63,7 +56,7 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   cd "$DEPLOY_DIR"
   docker compose build backend
 
-   echo "  Migrating DB..."
+  echo "  Migrating DB..."
   docker compose run --rm --build migrate
   echo "  Restarting backend container..."
   docker compose up -d --no-deps backend
@@ -71,16 +64,31 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   echo "  Restarting Caddy (config may have changed)..."
   docker compose restart caddy
 
-  echo "  Checking health..."
-  curl -fsS --retry 5 --retry-delay 2 --retry-connrefused \
-  https://guitar-app.amadler.pl/api/health
-  echo "  ✅ Backend healthy"
+  echo "  Waiting for backend to be ready..."
+  for i in $(seq 1 10); do
+    if curl -fsS http://localhost:3001/api/health > /dev/null 2>&1; then
+      echo "  ✅ Backend healthy (internal)"
+      break
+    fi
+    if [ "$i" -eq 10 ]; then
+      echo "  ❌ Backend not healthy after 10 attempts"
+      exit 1
+    fi
+    sleep 2
+  done
 SSH_CMDS
-echo "  ✅ Backend updated"
+echo "  ✅ Backend updated and healthy"
 
-# --- Krok 4: Weryfikacja ---
+# --- Krok 3: Upload frontendu na VPS (PO backendzie!) ---
 echo ""
-echo "[4/4] Verifying production..."
+echo "[3/5] Uploading frontend to VPS..."
+ssh "${VPS_HOST}" "mkdir -p ${VPS_FRONTEND_DIR}"
+scp -r dist/guitar-neck-ui/browser/* "${VPS_HOST}:${VPS_FRONTEND_DIR}/"
+echo "  ✅ Frontend uploaded"
+
+# --- Krok 4: Weryfikacja zewnętrzna ---
+echo ""
+echo "[4/5] Verifying production..."
 sleep 2
 HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://guitar-app.amadler.pl/" || echo "000")
 HEALTH=$(curl -sf "https://guitar-app.amadler.pl/api/health" || echo '{"status":"error"}')
