@@ -99,7 +99,14 @@ export async function processStream(
 
         case 'error':
           if (options.showAssistantOutput) {
-            showError(state.messages, event.message);
+            // Preserve partial text, append error, stop streaming
+            const lastText = state.messages().at(-1)?.text ?? '';
+            updateLastAssistant(state.messages, {
+              text: lastText
+                ? `${lastText}\n\n_❌ ${event.message}_`
+                : `❌ ${event.message}`,
+              streaming: false,
+            });
             onSave?.();
           }
           break;
@@ -122,7 +129,14 @@ export async function processStream(
     const errorMsg = err instanceof Error ? err.message : 'Nieznany błąd';
 
     if (options.showAssistantOutput) {
-      showError(state.messages, errorMsg);
+      // Preserve partial text, append error, stop streaming
+      const lastText = state.messages().at(-1)?.text ?? '';
+      updateLastAssistant(state.messages, {
+        text: lastText
+          ? `${lastText}\n\n_❌ ${errorMsg}_`
+          : `❌ ${errorMsg}`,
+        streaming: false,
+      });
       onSave?.();
     }
   } finally {

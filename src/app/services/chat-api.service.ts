@@ -111,7 +111,24 @@ export class ChatApiService {
 
     // ── Dedup state ──────────────────────────────────────────────────
     const seenCommandIds = new Set<string>();
-    let didReceiveTerminalEvent = false;
+
+    /**
+     * Tracks whether a terminal event (done / error) has been emitted.
+     * Used to prevent double-emission when both the subscriber callback
+     * AND the runAgent() promise fire for the same failure, and to
+     * detect broken connections that end without any terminal event.
+     */
+    let didEmitTerminalEvent = false;
+
+    /**
+     * Emit a terminal event exactly once. All paths (subscriber,
+     * catch, post-run check) funnel through this guard.
+     */
+    const emitTerminal = (event: AgentEvent): void => {
+      if (didEmitTerminalEvent) return;
+      didEmitTerminalEvent = true;
+      onEvent(event);
+    };
 
     try {
       await this.agent.runAgent(
@@ -150,46 +167,57 @@ export class ChatApiService {
           },
 
           onRunFinishedEvent: ({ outcome }) => {
-            didReceiveTerminalEvent = true;
             if (outcome === 'interrupt') {
               onEvent({ type: 'interrupt', waitingForUser: true });
-              onEvent({ type: 'done' });
-            } else {
-              onEvent({ type: 'done' });
             }
+            emitTerminal({ type: 'done' });
           },
 
           onRunErrorEvent: ({ event }) => {
-            didReceiveTerminalEvent = true;
-            onEvent({
+            emitTerminal({
               type: 'error',
-              message: (event as any).message ?? 'Unknown error',
+              message: (event as any).message ?? 'Błąd wykonania',
             });
           },
 
           onRunFailed: ({ error }) => {
-            didReceiveTerminalEvent = true;
-            // Intentional abort — don't emit an error
-            if (error.name === 'AbortError') return;
-            onEvent({
+            // Intentional abort → finalize without error
+            if (error.name === 'AbortError') {
+              emitTerminal({ type: 'done' });
+              return;
+            }
+            emitTerminal({
               type: 'error',
-              message: 'Połączenie zostało przerwane. Spróbuj ponownie.',
+              message: 'Połączenie zostało przerwane.',
             });
           },
         },
       );
+
+      // After runAgent resolves, if no terminal event was emitted
+      // (e.g. broken connection that didn't trigger onRunFailed),
+      // finalize the turn as done (partial text preserved, no error)
+      if (!didEmitTerminalEvent) {
+        emitTerminal({ type: 'done' });
+      }
     } catch (err: unknown) {
-      // Catch any unexpected errors from runAgent itself
-      // (not subscriber callbacks — those are caught by onRunFailed)
-      didReceiveTerminalEvent = true;
-      if (err instanceof Error && err.name === 'AbortError') return;
-      onEvent({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'Nieznany błąd połączenia',
-      });
+      // Subscriber callbacks (onRunFailed) fire BEFORE the promise
+      // rejects, so didEmitTerminalEvent is already true in the
+      // common case. This catch handles the rare case where neither
+      // subscriber fired (e.g. unexpected error in runAgent itself).
+      if (didEmitTerminalEvent) return;
+
+      if (err instanceof Error && err.name === 'AbortError') {
+        emitTerminal({ type: 'done' });
+      } else {
+        emitTerminal({
+          type: 'error',
+          message:
+            err instanceof Error
+              ? err.message
+              : 'Nieznany błąd połączenia',
+        });
+      }
     } finally {
       this.agent = null;
     }
