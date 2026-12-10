@@ -69,6 +69,7 @@ export class FreeChatService {
       threadId: this._threadId,
       lessonMode: false,
       waitingForUser: this._waitingForUser,
+      interruptIds: [],
       messages: this.messages,
       loading: this.loading,
       pendingMessage: this._pendingMessage,

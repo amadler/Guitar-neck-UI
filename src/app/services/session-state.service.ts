@@ -9,6 +9,8 @@ export interface SessionStateData {
   lessonId?: string;
   waitingForUser?: boolean;
   exerciseId?: string | null;
+  /** Interrupt IDs from AG-UI pauses, used for resume[] on checkpoint recovery. */
+  interruptIds?: string[];
 }
 
 @Injectable({ providedIn: 'root' })

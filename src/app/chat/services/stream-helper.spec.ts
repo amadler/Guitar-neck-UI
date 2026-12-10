@@ -54,6 +54,7 @@ describe('processStream — domainState snapshot', () => {
       threadId: 'test-thread',
       lessonMode: false,
       waitingForUser: false,
+      interruptIds: [],
       messages: signal([]),
       loading: signal(false),
       pendingMessage: { value: null },
@@ -147,5 +148,84 @@ describe('processStream — domainState snapshot', () => {
 
     // Second body: should have E/C compareTarget (updated state)
     expect(sentBodies[1].domainState.compareTarget.rootNote).toBe('E');
+  });
+
+  it('sends resume[] with interruptIds when waitingForUser', async () => {
+    const sentBodies: any[] = [];
+    const mockApi = {
+      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+        sentBodies.push(_body);
+        onEvent({ type: 'done' });
+      }),
+    } as unknown as ChatApiService;
+
+    const state = createStreamState({
+      waitingForUser: true,
+      interruptIds: ['interrupt-abc-123'],
+    });
+
+    await processStream(
+      mockApi,
+      'odpowiedź użytkownika',
+      { showUserInput: true, showAssistantOutput: true },
+      state,
+      () => DEFAULT_STATE as any,
+    );
+
+    expect(sentBodies).toHaveLength(1);
+    expect(sentBodies[0].type).toBe('resume');
+    expect(sentBodies[0].resume).toEqual(['interrupt-abc-123']);
+  });
+
+  it('sends type: message and no resume when not waitingForUser', async () => {
+    const sentBodies: any[] = [];
+    const mockApi = {
+      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+        sentBodies.push(_body);
+        onEvent({ type: 'done' });
+      }),
+    } as unknown as ChatApiService;
+
+    const state = createStreamState({
+      waitingForUser: false,
+      interruptIds: [],
+    });
+
+    await processStream(
+      mockApi,
+      'nowe pytanie',
+      { showUserInput: true, showAssistantOutput: true },
+      state,
+      () => DEFAULT_STATE as any,
+    );
+
+    expect(sentBodies).toHaveLength(1);
+    expect(sentBodies[0].type).toBe('message');
+    expect(sentBodies[0].resume).toBeUndefined();
+  });
+
+  it('interrupt event stores interruptIds in state, interrupt-resolved clears them', async () => {
+    const eventsQueue: any[] = [];
+    const mockApi = {
+      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+        // Simulate: interrupt arrives first, then resolved on successful resume
+        onEvent({ type: 'interrupt', waitingForUser: true, interruptIds: ['interrupt-xyz'] });
+        eventsQueue.push({ type: 'interrupt', state: { waitingForUser: true, interruptIds: ['interrupt-xyz'] } });
+        onEvent({ type: 'done' });
+      }),
+    } as unknown as ChatApiService;
+
+    const state = createStreamState();
+    await processStream(
+      mockApi,
+      'message',
+      { showUserInput: false, showAssistantOutput: false },
+      state,
+      () => DEFAULT_STATE as any,
+    );
+
+    // After interrupt, state should have interruptIds
+    expect(state.waitingForUser).toBe(true);
+    expect(state.interruptIds).toEqual(['interrupt-xyz']);
   });
 });

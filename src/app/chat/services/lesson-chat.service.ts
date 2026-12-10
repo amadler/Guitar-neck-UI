@@ -36,6 +36,9 @@ export class LessonChatService {
 
   private _waitingForUser = false;
 
+  /** Interrupt IDs from AG-UI pauses — preserved for checkpoint recovery. */
+  private _interruptIds: string[] = [];
+
   /** Message queued while loading — sent automatically when loading completes. */
   private _pendingMessage: { value: string | null } = { value: null };
 
@@ -48,6 +51,7 @@ export class LessonChatService {
       lessonMode: this._lessonMode,
       lessonId: this._lessonId ?? undefined,
       waitingForUser: this._waitingForUser,
+      interruptIds: this._interruptIds,
       messages: this.messages,
       loading: this.loading,
       pendingMessage: this._pendingMessage,
@@ -85,6 +89,7 @@ export class LessonChatService {
     this._lessonId = saved.lessonId ?? lessonId;
     this._waitingForUser = saved.waitingForUser ?? false;
     this._exerciseId = saved.exerciseId ?? null;
+    this._interruptIds = saved.interruptIds ?? [];
 
     return true;
   }
@@ -221,6 +226,7 @@ export class LessonChatService {
     this._lessonId = null;
     this._exerciseId = null;
     this._waitingForUser = false;
+    this._interruptIds = [];
     this._pendingMessage.value = null;
 
     // Clear saved state for the old thread (fire-and-forget)
@@ -257,6 +263,7 @@ export class LessonChatService {
         lessonId: this._lessonId,
         waitingForUser: this._waitingForUser,
         exerciseId: this._exerciseId,
+        interruptIds: this._interruptIds.length > 0 ? this._interruptIds : undefined,
       });
     } catch {
       // Session persistence is best-effort — ignore backend failures.

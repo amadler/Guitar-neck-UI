@@ -10,6 +10,7 @@ export interface StreamState {
   lessonMode: boolean;
   lessonId?: string;
   waitingForUser: boolean;
+  interruptIds: string[];
   messages: WritableSignal<ChatMessage[]>;
   loading: WritableSignal<boolean>;
   pendingMessage: { value: string | null };
@@ -63,6 +64,7 @@ export async function processStream(
       domainState: getDomainState(),
       lessonMode: state.lessonMode,
       lessonId: state.lessonId ?? undefined,
+      resume: state.interruptIds.length > 0 ? [...state.interruptIds] : undefined,
     };
 
     const onEvent = (event: import("../../services/chat-api.service").AgentEvent): void => {
@@ -93,7 +95,17 @@ export async function processStream(
 
         case 'interrupt':
           state.waitingForUser = event.waitingForUser;
+          if (event.interruptIds) {
+            state.interruptIds = event.interruptIds;
+          }
           onInterrupt?.(event.waitingForUser);
+          onSave?.();
+          break;
+
+        case 'interrupt-resolved':
+          state.waitingForUser = false;
+          state.interruptIds = [];
+          onInterrupt?.(false);
           onSave?.();
           break;
 

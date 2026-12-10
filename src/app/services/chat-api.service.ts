@@ -9,7 +9,8 @@ import { HttpAgent, HttpAgentConfig } from '@ag-ui/client';
 export type AgentEvent =
   | { type: 'token'; text: string }
   | { type: 'domain-command'; command: DomainCommand; commandId?: string }
-  | { type: 'interrupt'; waitingForUser: boolean }
+  | { type: 'interrupt'; waitingForUser: boolean; interruptIds?: string[] }
+  | { type: 'interrupt-resolved' }
   | { type: 'error'; message: string }
   | { type: 'done' };
 
@@ -22,6 +23,8 @@ export interface ChatBody {
   domainState: DomainState;
   lessonMode: boolean;
   lessonId?: string;
+  /** Interrupt IDs to resume from — required when type === 'resume' for AG-UI. */
+  resume?: string[];
 }
 
 // ─── Service ────────────────────────────────────────────────────────────
@@ -134,6 +137,11 @@ export class ChatApiService {
     };
 
     try {
+      const resumeEntries = body.resume?.map(id => ({
+        interruptId: id,
+        status: 'resolved' as const,
+      }));
+
       await agent.runAgent(
         {
           forwardedProps: {
@@ -144,6 +152,7 @@ export class ChatApiService {
               domainState: body.domainState,
             },
           },
+          resume: resumeEntries,
         },
         {
           onTextMessageContentEvent: ({ event }) => {
@@ -169,9 +178,15 @@ export class ChatApiService {
             onEvent({ type: 'domain-command', command, commandId });
           },
 
-          onRunFinishedEvent: ({ outcome }) => {
-            if (outcome === 'interrupt') {
-              onEvent({ type: 'interrupt', waitingForUser: true });
+          onRunFinishedEvent: (params) => {
+            if (params.outcome === 'interrupt') {
+              onEvent({
+                type: 'interrupt',
+                waitingForUser: true,
+                interruptIds: params.interrupts.map(i => i.id),
+              });
+            } else if (params.outcome === 'success') {
+              onEvent({ type: 'interrupt-resolved' });
             }
             emitTerminal({ type: 'done' });
           },

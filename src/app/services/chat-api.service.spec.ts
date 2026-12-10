@@ -159,4 +159,179 @@ describe('ChatApiService.sendAgUi — finalizacja tury', () => {
 
     expect(events.filter((e) => e.type === 'done')).toHaveLength(0);
   });
+
+  // ── Interrupt lifecycle ─────────────────────────────────────────────────
+
+  it('RUN_FINISHED interrupt → emit interruptIds + done', async () => {
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'Sprawdź nuty' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_END', messageId: 'm1' }));
+        // RUN_FINISHED with interrupt outcome and interrupt IDs
+        controller.enqueue(sseEvent({
+          type: 'RUN_FINISHED',
+          threadId: 't1',
+          runId: 'r1',
+          outcome: { type: 'interrupt', interrupts: [{ id: 'interrupt-abc-123', reason: 'waiting_for_input' }] },
+        }));
+        controller.close();
+      },
+    });
+    mockFetch(stream);
+
+    const events: AgentEvent[] = [];
+    await service.sendAgUi(DEFAULT_BODY, (e) => events.push(e));
+
+    // Should emit interrupt with interruptIds
+    const interrupts = events.filter((e) => e.type === 'interrupt');
+    expect(interrupts).toHaveLength(1);
+    expect(interrupts[0]).toEqual({
+      type: 'interrupt',
+      waitingForUser: true,
+      interruptIds: ['interrupt-abc-123'],
+    });
+
+    // Should NOT emit interrupt-resolved (that's for success)
+    expect(events.some((e) => e.type === 'interrupt-resolved')).toBe(false);
+
+    // Should emit done after interrupt
+    expect(events.filter((e) => e.type === 'done')).toHaveLength(1);
+
+    // Text should be preserved
+    expect(events.some((e) => e.type === 'token' && e.text === 'Sprawdź nuty')).toBe(true);
+  });
+
+  it('RUN_FINISHED success → emit interrupt-resolved + done, no interrupt', async () => {
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'Oto skala C-dur' }));
+        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_END', messageId: 'm1' }));
+        // RUN_FINISHED with success outcome
+        controller.enqueue(sseEvent({
+          type: 'RUN_FINISHED',
+          threadId: 't1',
+          runId: 'r1',
+          outcome: { type: 'success' },
+        }));
+        controller.close();
+      },
+    });
+    mockFetch(stream);
+
+    const events: AgentEvent[] = [];
+    await service.sendAgUi(DEFAULT_BODY, (e) => events.push(e));
+
+    // Should emit interrupt-resolved
+    expect(events.some((e) => e.type === 'interrupt-resolved')).toBe(true);
+
+    // Should NOT emit interrupt
+    expect(events.some((e) => e.type === 'interrupt')).toBe(false);
+
+    // Should emit done
+    expect(events.filter((e) => e.type === 'done')).toHaveLength(1);
+  });
+
+  it('RUN_FINISHED with multiple interrupts → all IDs captured', async () => {
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+        controller.enqueue(sseEvent({
+          type: 'RUN_FINISHED',
+          threadId: 't1',
+          runId: 'r1',
+          outcome: {
+            type: 'interrupt',
+            interrupts: [
+              { id: 'interrupt-1', reason: 'approval_needed' },
+              { id: 'interrupt-2', reason: 'missing_value' },
+            ],
+          },
+        }));
+        controller.close();
+      },
+    });
+    mockFetch(stream);
+
+    const events: AgentEvent[] = [];
+    await service.sendAgUi(DEFAULT_BODY, (e) => events.push(e));
+
+    const interrupts = events.filter((e) => e.type === 'interrupt');
+    expect(interrupts).toHaveLength(1);
+    expect(interrupts[0]).toEqual({
+      type: 'interrupt',
+      waitingForUser: true,
+      interruptIds: ['interrupt-1', 'interrupt-2'],
+    });
+  });
+
+  it('ChatBody with resume → sends resume entries to runAgent', async () => {
+    // We'll capture the runAgent parameters by inspecting the fetch call
+    let capturedBody: unknown = null;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      capturedBody = JSON.parse(init.body as string);
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+          controller.enqueue(sseEvent({
+            type: 'RUN_FINISHED',
+            threadId: 't1',
+            runId: 'r1',
+            outcome: { type: 'success' },
+          }));
+          controller.close();
+        },
+      });
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    }));
+
+    const resumeBody: ChatBody = {
+      ...DEFAULT_BODY,
+      type: 'resume',
+      resume: ['interrupt-abc-123'],
+    };
+
+    const events: AgentEvent[] = [];
+    await service.sendAgUi(resumeBody, (e) => events.push(e));
+
+    // Verify the resume entries were sent in the request body
+    expect(capturedBody).not.toBeNull();
+    const body = capturedBody as Record<string, unknown>;
+    // The AG-UI protocol sends resume entries at top level
+    expect(body).toHaveProperty('resume');
+    expect((body as any).resume).toEqual([
+      { interruptId: 'interrupt-abc-123', status: 'resolved' },
+    ]);
+  });
+
+  it('ChatBody without resume → no resume entries sent', async () => {
+    let capturedBody: unknown = null;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      capturedBody = JSON.parse(init.body as string);
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+          controller.enqueue(sseEvent({
+            type: 'RUN_FINISHED',
+            threadId: 't1',
+            runId: 'r1',
+            outcome: { type: 'success' },
+          }));
+          controller.close();
+        },
+      });
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    }));
+
+    const events: AgentEvent[] = [];
+    await service.sendAgUi(DEFAULT_BODY, (e) => events.push(e));
+
+    expect(capturedBody).not.toBeNull();
+    const body = capturedBody as Record<string, unknown>;
+    // No resume entries when ChatBody.resume is undefined
+    expect(body).not.toHaveProperty('resume');
+  });
 });
