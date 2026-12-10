@@ -3,7 +3,7 @@ export const environment = {
   apiUrl: 'https://guitar-app.amadler.pl',
   features: {
     chatEnabled: true,
-    /** Use AG-UI protocol for chat transport instead of NDJSON */
-    useAgUi: false,
+    /** Use AG-UI protocol for chat transport (NDJSON removed) */
+    useAgUi: true,
   }
 };

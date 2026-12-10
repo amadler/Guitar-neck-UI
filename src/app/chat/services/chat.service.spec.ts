@@ -12,7 +12,7 @@ describe("ChatService (facade)", () => {
   let freeChat: FreeChatService;
   let lessonChat: LessonChatService;
   let mockDomainService: { execute: ReturnType<typeof vi.fn>; query: ReturnType<typeof vi.fn>; currentState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
-  let mockAgentApi: { send: ReturnType<typeof vi.fn> };
+  let mockAgentApi: { sendAgUi: ReturnType<typeof vi.fn> };
   let mockProgressService: { updateProgress: ReturnType<typeof vi.fn>; saveExerciseResult: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe("ChatService (facade)", () => {
       replaceState: vi.fn(),
     };
     mockAgentApi = {
-      send: vi.fn(),
+      sendAgUi: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -66,7 +66,7 @@ describe("ChatService (facade)", () => {
   });
 
   it("should delegate send to the active service", async () => {
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "done" });
     });
 
@@ -80,14 +80,14 @@ describe("ChatService (facade)", () => {
 describe("FreeChatService", () => {
   let service: FreeChatService;
   let mockDomainService: { currentState: ReturnType<typeof vi.fn> };
-  let mockAgentApi: { send: ReturnType<typeof vi.fn> };
+  let mockAgentApi: { sendAgUi: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockDomainService = {
       currentState: vi.fn().mockReturnValue({}),
     };
     mockAgentApi = {
-      send: vi.fn(),
+      sendAgUi: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -108,7 +108,7 @@ describe("FreeChatService", () => {
 
   it("should add user message and assistant response on send", async () => {
     const responseText = "C-dur to skala: C, D, E, F, G, A, B.";
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "token", text: responseText });
       onEvent({ type: "done" });
     });
@@ -121,7 +121,7 @@ describe("FreeChatService", () => {
   });
 
   it("should show error message on send failure", async () => {
-    mockAgentApi.send.mockRejectedValue(new Error("API not available"));
+    mockAgentApi.sendAgUi.mockRejectedValue(new Error("API not available"));
 
     await service.send("hello");
 
@@ -151,7 +151,7 @@ describe("FreeChatService", () => {
 
   it("should set loading to true at start and false at end", async () => {
     let loadingWasTrue = false;
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       loadingWasTrue = service.loading();
       onEvent({ type: "done" });
     });
@@ -166,7 +166,7 @@ describe("FreeChatService", () => {
 describe("LessonChatService", () => {
   let service: LessonChatService;
   let mockDomainService: { execute: ReturnType<typeof vi.fn>; currentState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
-  let mockAgentApi: { send: ReturnType<typeof vi.fn> };
+  let mockAgentApi: { sendAgUi: ReturnType<typeof vi.fn> };
   let mockProgressService: { updateProgress: ReturnType<typeof vi.fn>; saveExerciseResult: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -190,7 +190,7 @@ describe("LessonChatService", () => {
       replaceState: vi.fn(),
     };
     mockAgentApi = {
-      send: vi.fn(),
+      sendAgUi: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -219,7 +219,7 @@ describe("LessonChatService", () => {
       getLesson: vi.fn().mockReturnValue({ id: 'test', title: 'Test', description: '', level: 'podstawowy' }),
     };
     (service as any).lessonRegistry = mockRegistry;
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "done" });
     });
 
@@ -283,7 +283,7 @@ describe("LessonChatService", () => {
     mockDomainService.currentState.mockReturnValue({
       lastExerciseResult: { correct: [true], correctCount: 1, incorrectCount: 0 },
     });
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "done" });
     });
 
@@ -298,7 +298,7 @@ describe("LessonChatService", () => {
 
   it("should add user message and assistant response on send", async () => {
     const responseText = "To jest tercja wielka od C.";
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "token", text: responseText });
       onEvent({ type: "done" });
     });
@@ -311,7 +311,7 @@ describe("LessonChatService", () => {
   });
 
   it("should set loading to true at start and false at end", async () => {
-    mockAgentApi.send.mockImplementation(async (_body: any, onEvent: any) => {
+    mockAgentApi.sendAgUi.mockImplementation(async (_body: any, onEvent: any) => {
       onEvent({ type: "done" });
     });
 

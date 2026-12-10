@@ -94,8 +94,6 @@ export class FreeChatService {
       this.domainService.currentState,
       (command) => this.domainService.execute(command),
       () => this.scheduleSave(),
-      undefined,
-      this.agentApi.useAgUi,
     );
   }
 

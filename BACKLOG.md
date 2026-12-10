@@ -753,14 +753,15 @@ DONE (2026-12-09)
 - **Zależności:** PR 2 (FE)
 - **Kryterium:** Start lekcji nie pokazuje promptu, powrót do NDJSON lekcji działa
 
-### [ ] PR 4 (FE): Wdrożenie i cleanup
+### [x] PR 4 (FE): Wdrożenie i cleanup
 
-- Testy za Caddy (flush, proxy, rozłączenie)
+- Testy za Caddy (flush, proxy, rozłączenie) — BE, zrobione w agent repo
 - Włączenie flag dla obu trybów (`useAgUi: true` w environment)
-- Decyzja o usunięciu NDJSON
-- Usunięcie martwego kodu: NDJSON `send()` w `ChatApiService`, NDJSON helpers
+- Decyzja o usunięciu NDJSON — podjęta, NDJSON usunięty
+- Usunięcie martwego kodu: NDJSON `send()` w `ChatApiService`, `useAgUi` param z `processStream()`
 - **Zależności:** PR 3 (FE)
 - **Kryterium:** Produkcyjny smoke test, możliwość powrotu bez migracji danych
+- **Stan:** Wdrożone (branch `feature/PR4-agui-cleanup`)
 
 ---
 

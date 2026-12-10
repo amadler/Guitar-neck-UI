@@ -65,7 +65,7 @@ describe('processStream — domainState snapshot', () => {
   it('includes current domainState in the request body', async () => {
     const sentBodies: any[] = [];
     const mockApi = {
-      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+      sendAgUi: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
         sentBodies.push(_body);
         onEvent({ type: 'done' });
       }),
@@ -96,7 +96,7 @@ describe('processStream — domainState snapshot', () => {
     let resolveFirstSend: () => void = () => {};
 
     const mockApi = {
-      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+      sendAgUi: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
         sentBodies.push(_body);
 
         if (sentBodies.length === 1) {
@@ -153,7 +153,7 @@ describe('processStream — domainState snapshot', () => {
   it('sends resume[] with interruptIds when waitingForUser', async () => {
     const sentBodies: any[] = [];
     const mockApi = {
-      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+      sendAgUi: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
         sentBodies.push(_body);
         onEvent({ type: 'done' });
       }),
@@ -180,7 +180,7 @@ describe('processStream — domainState snapshot', () => {
   it('sends type: message and no resume when not waitingForUser', async () => {
     const sentBodies: any[] = [];
     const mockApi = {
-      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+      sendAgUi: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
         sentBodies.push(_body);
         onEvent({ type: 'done' });
       }),
@@ -207,7 +207,7 @@ describe('processStream — domainState snapshot', () => {
   it('interrupt event stores interruptIds in state, interrupt-resolved clears them', async () => {
     const eventsQueue: any[] = [];
     const mockApi = {
-      send: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
+      sendAgUi: vi.fn().mockImplementation(async (_body: any, onEvent: any) => {
         // Simulate: interrupt arrives first, then resolved on successful resume
         onEvent({ type: 'interrupt', waitingForUser: true, interruptIds: ['interrupt-xyz'] });
         eventsQueue.push({ type: 'interrupt', state: { waitingForUser: true, interruptIds: ['interrupt-xyz'] } });

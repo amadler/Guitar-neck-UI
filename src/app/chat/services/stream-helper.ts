@@ -40,7 +40,6 @@ export async function processStream(
   onDomainCommand?: (command: DomainCommand) => void,
   onSave?: () => void,
   onInterrupt?: (waitingForUser: boolean, interruptIds?: string[]) => void,
-  useAgUi?: boolean,
 ): Promise<void> {
   if (state.loading()) return;
   state.loading.set(true);
@@ -131,11 +130,7 @@ export async function processStream(
       }
     };
 
-    if (useAgUi) {
-      await agentApi.sendAgUi(body, onEvent);
-    } else {
-      await agentApi.send(body, onEvent);
-    }
+    await agentApi.sendAgUi(body, onEvent);
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : 'Nieznany błąd';
 
@@ -157,7 +152,7 @@ export async function processStream(
     const pending = state.pendingMessage.value;
     state.pendingMessage.value = null;
     if (pending) {
-      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave, onInterrupt, useAgUi);
+      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave, onInterrupt);
     }
   }
 }

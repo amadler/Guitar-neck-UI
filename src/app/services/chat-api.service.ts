@@ -4,7 +4,7 @@ import { DomainCommand } from '../domain/commands';
 import { DomainState } from '../domain/state';
 import { HttpAgent, HttpAgentConfig } from '@ag-ui/client';
 
-// ─── Shared event type (used by both NDJSON and AG-UI transports) ───────
+// ─── Agent event type ──────────────────────────────────────────────────
 
 export type AgentEvent =
   | { type: 'token'; text: string }
@@ -14,7 +14,7 @@ export type AgentEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
-// ─── Chat body (NDJSON shape) ───────────────────────────────────────────
+// ─── Chat body ─────────────────────────────────────────────────────────
 
 export interface ChatBody {
   type: 'message' | 'resume';
@@ -23,7 +23,7 @@ export interface ChatBody {
   domainState: DomainState;
   lessonMode: boolean;
   lessonId?: string;
-  /** Interrupt IDs to resume from — required when type === 'resume' for AG-UI. */
+  /** Interrupt IDs to resume from — required when type === 'resume'. */
   resume?: string[];
 }
 
@@ -34,59 +34,11 @@ export class ChatApiService {
   private baseUrl = environment.apiUrl;
   private agent: HttpAgent | null = null;
 
-  /** Whether AG-UI transport is enabled by the feature flag. */
-  get useAgUi(): boolean {
-    return environment.features.useAgUi;
-  }
-
-  // ── Public API ──────────────────────────────────────────────────────
+  // ── AG-UI transport ─────────────────────────────────────────────────
 
   /**
-   * NDJSON transport — used by both Free Chat (legacy) and Lesson mode.
-   * POST to /api/chat, parse NDJSON lines.
-   */
-  async send(
-    body: ChatBody,
-    onEvent: (event: AgentEvent) => void,
-  ): Promise<void> {
-    const response = await fetch(`${this.baseUrl}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok || !response.body) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          onEvent(JSON.parse(line) as AgentEvent);
-        }
-      }
-    } finally {
-      reader.releaseLock();
-    }
-  }
-
-  /**
-   * AG-UI transport — used by Free Chat when useAgUi flag is on.
-   * Uses HttpAgent from @ag-ui/client for proper protocol handling,
-   * SSE parsing, and event lifecycle management.
+   * AG-UI transport — uses HttpAgent from @ag-ui/client for proper protocol
+   * handling, SSE parsing, and event lifecycle management.
    */
   async sendAgUi(
     body: ChatBody,

@@ -160,7 +160,6 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
-      this.agentApi.useAgUi,
     );
   }
 
@@ -184,7 +183,6 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
-      this.agentApi.useAgUi,
     );
   }
 
@@ -214,7 +212,6 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
-      this.agentApi.useAgUi,
     );
   }
 
