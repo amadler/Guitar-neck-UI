@@ -64,14 +64,14 @@ ssh "${VPS_HOST}" bash -s << 'SSH_CMDS'
   echo "  Restarting Caddy (config may have changed)..."
   docker compose restart caddy
 
-  echo "  Waiting for backend to be ready..."
-  for i in $(seq 1 10); do
-    if curl -fsS http://localhost:3001/api/health > /dev/null 2>&1; then
-      echo "  ✅ Backend healthy (internal)"
+  echo "  Waiting for backend to be ready (via Caddy)..."
+  for i in $(seq 1 15); do
+    if curl -fsS https://guitar-app.amadler.pl/api/health > /dev/null 2>&1; then
+      echo "  ✅ Backend healthy via Caddy"
       break
     fi
-    if [ "$i" -eq 10 ]; then
-      echo "  ❌ Backend not healthy after 10 attempts"
+    if [ "$i" -eq 15 ]; then
+      echo "  ❌ Backend not healthy after 15 attempts"
       exit 1
     fi
     sleep 2
