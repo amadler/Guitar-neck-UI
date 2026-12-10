@@ -96,6 +96,11 @@ export class FreeChatService {
     );
   }
 
+  /** Cancel the currently running request. */
+  abortRun(): void {
+    this.agentApi.abortRun();
+  }
+
   /**
    * Clear the Free Chat history with user confirmation.
    * Deletes the saved state from backend and starts a fresh thread.

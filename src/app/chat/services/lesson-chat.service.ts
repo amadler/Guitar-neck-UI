@@ -229,6 +229,11 @@ export class LessonChatService {
     this.messages.set([]);
   }
 
+  /** Cancel the currently running request. */
+  abortRun(): void {
+    this.agentApi.abortRun();
+  }
+
   private scheduleSave(): void {
     if (this._saveTimer) {
       clearTimeout(this._saveTimer);

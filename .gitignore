@@ -10,3 +10,4 @@ MERGE_CONFLICT_LOG.md
 screenshots-ux-audit/
 test-results/
 .playwright-mcp/
+repomix-output.xml

@@ -64,6 +64,12 @@ export class ChatService {
     await this.activeService.send(userMessage);
   }
 
+  /** Cancel the currently running request. Safe to call when idle. */
+  abortRun(): void {
+    if (!this.activeService) return;
+    this.activeService.abortRun();
+  }
+
   reset(): void {
     this.freeChatService.reset();
     this.lessonChatService.reset();
