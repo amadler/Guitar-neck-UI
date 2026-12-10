@@ -2,15 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ChatApiService, ChatBody, AgentEvent } from './chat-api.service';
 import { DomainState } from '../domain/state';
 
-// ─── Mocks (hoisted) ───────────────────────────────────────────────────
 
-vi.mock('../../environments/environment', () => ({
-  environment: {
-    production: false,
-    apiUrl: 'http://test.local',
-    features: { chatEnabled: true, useAgUi: true },
-  },
-}));
 
 // ─── Fixtures ───────────────────────────────────────────────────────────
 
@@ -41,16 +33,16 @@ function sseEvent(data: Record<string, unknown>): Uint8Array {
 }
 
 function mockFetch(body: ReadableStream<Uint8Array>, status = 200): void {
-  globalThis.fetch = vi.fn().mockResolvedValue(
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
     new Response(body, {
       status,
       headers: { 'Content-Type': 'text/event-stream' },
     }),
-  );
+  ));
 }
 
 function mockFetchNetworkError(): void {
-  globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
 }
 
 function createService(): ChatApiService {
@@ -68,7 +60,7 @@ describe('ChatApiService.sendAgUi — finalizacja tury', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals()
   });
 
   // 1. Broken stream — SSE closes without RUN_FINISHED/RUN_ERROR
@@ -98,23 +90,29 @@ describe('ChatApiService.sendAgUi — finalizacja tury', () => {
   // 2. Intentional abort — abortRun() during open stream
   it('celowy abort → done, brak błędu, tekst zachowany', async () => {
     // Stream that never closes
-    const stream = new ReadableStream({
-      start(controller) {
-        controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
-        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' }));
-        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'Zobacz' }));
-        controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_END', messageId: 'm1' }));
-        // leave open
-      },
-      cancel() {},
-    });
-    mockFetch(stream);
+    const stream = vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(sseEvent({ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' }));
+          controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' }));
+          controller.enqueue(sseEvent({ type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'Zobacz' }));
+
+          init.signal?.addEventListener('abort', () => {
+            controller.error(new DOMException('Aborted', 'AbortError'));
+          }, { once: true });
+        },
+      });
+
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    }));
 
     const events: AgentEvent[] = [];
     const sendPromise = service.sendAgUi(DEFAULT_BODY, (e) => events.push(e));
 
     // Small delay to let HttpAgent start processing, then abort
-    await new Promise((r) => setTimeout(r, 50));
+    await vi.waitFor(() =>
+      expect(events).toContainEqual({ type: 'token', text: 'Zobacz' }),
+    );
     service.abortRun();
 
     await sendPromise;
