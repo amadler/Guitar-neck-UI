@@ -99,11 +99,14 @@ export class ChatApiService {
         fetch(url, { ...init, credentials: 'include' }),
     };
 
-    this.agent = new HttpAgent(config);
-    this.agent.threadId = body.threadId;
+    // Keep a local reference so callbacks can read the abort signal
+    // even after this.agent has been cleared by abortRun().
+    const agent = new HttpAgent(config);
+    this.agent = agent;
+    agent.threadId = body.threadId;
 
     // Add user message to agent
-    this.agent.addMessage({
+    agent.addMessage({
       id: crypto.randomUUID(),
       role: 'user',
       content: body.text,
@@ -131,7 +134,7 @@ export class ChatApiService {
     };
 
     try {
-      await this.agent.runAgent(
+      await agent.runAgent(
         {
           forwardedProps: {
             guitarNeck: {
@@ -174,6 +177,13 @@ export class ChatApiService {
           },
 
           onRunErrorEvent: ({ event }) => {
+            // SDK may fire RUN_ERROR with "Aborted" after abortRun().
+            // Use the local agent reference (not this.agent, which
+            // abortRun() may have cleared) to check the signal.
+            if (agent.abortController.signal.aborted) {
+              emitTerminal({ type: 'done' });
+              return;
+            }
             emitTerminal({
               type: 'error',
               message: (event as any).message ?? 'Błąd wykonania',
@@ -196,9 +206,12 @@ export class ChatApiService {
 
       // After runAgent resolves, if no terminal event was emitted
       // (e.g. broken connection that didn't trigger onRunFailed),
-      // finalize the turn as done (partial text preserved, no error)
+      // emit an error so the user knows the response is incomplete.
       if (!didEmitTerminalEvent) {
-        emitTerminal({ type: 'done' });
+        emitTerminal({
+          type: 'error',
+          message: 'Połączenie zostało przerwane.',
+        });
       }
     } catch (err: unknown) {
       // Subscriber callbacks (onRunFailed) fire BEFORE the promise
