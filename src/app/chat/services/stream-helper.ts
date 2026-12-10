@@ -39,6 +39,7 @@ export async function processStream(
   onDomainCommand?: (command: DomainCommand) => void,
   onSave?: () => void,
   onInterrupt?: (waitingForUser: boolean) => void,
+  useAgUi?: boolean,
 ): Promise<void> {
   if (state.loading()) return;
   state.loading.set(true);
@@ -64,62 +65,59 @@ export async function processStream(
       lessonId: state.lessonId ?? undefined,
     };
 
-    await agentApi.send(
-      body,
-      (event) => {
-        switch (event.type) {
-          case 'token':
-            accumulatedText += event.text;
-
-            if (options.showAssistantOutput) {
-              updateLastAssistant(state.messages, {
-                text: accumulatedText,
-              });
-            }
-            break;
-
-          case 'domain-command': {
-            onDomainCommand?.(event.command);
-            onSave?.();
-            // Add to last assistant message as clickable history
-            if (options.showAssistantOutput) {
-              const label = getCommandLabel(event.command);
-              if (label) {
-                updateLastAssistant(state.messages, {
-                  domainCommands: [
-                    ...(state.messages().at(-1)?.domainCommands ?? []),
-                    { command: event.command, label },
-                  ],
-                });
-              }
-            }
-            break;
+    const onEvent = (event: import("../../services/chat-api.service").AgentEvent): void => {
+      switch (event.type) {
+        case 'token':
+          accumulatedText += event.text;
+          if (options.showAssistantOutput) {
+            updateLastAssistant(state.messages, { text: accumulatedText });
           }
+          break;
 
-          case 'interrupt':
-            state.waitingForUser = event.waitingForUser;
-            onInterrupt?.(event.waitingForUser);
-            onSave?.();
-            break;
-
-          case 'error':
-            if (options.showAssistantOutput) {
-              showError(state.messages, event.message);
-              onSave?.();
-            }
-            break;
-
-          case 'done':
-            if (options.showAssistantOutput) {
+        case 'domain-command': {
+          onDomainCommand?.(event.command);
+          onSave?.();
+          if (options.showAssistantOutput) {
+            const label = getCommandLabel(event.command);
+            if (label) {
               updateLastAssistant(state.messages, {
-                streaming: false,
+                domainCommands: [
+                  ...(state.messages().at(-1)?.domainCommands ?? []),
+                  { command: event.command, label },
+                ],
               });
-              onSave?.();
             }
-            break;
+          }
+          break;
         }
-      },
-    );
+
+        case 'interrupt':
+          state.waitingForUser = event.waitingForUser;
+          onInterrupt?.(event.waitingForUser);
+          onSave?.();
+          break;
+
+        case 'error':
+          if (options.showAssistantOutput) {
+            showError(state.messages, event.message);
+            onSave?.();
+          }
+          break;
+
+        case 'done':
+          if (options.showAssistantOutput) {
+            updateLastAssistant(state.messages, { streaming: false });
+            onSave?.();
+          }
+          break;
+      }
+    };
+
+    if (useAgUi) {
+      await agentApi.sendAgUi(body, onEvent);
+    } else {
+      await agentApi.send(body, onEvent);
+    }
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : 'Nieznany błąd';
 
@@ -134,7 +132,7 @@ export async function processStream(
     const pending = state.pendingMessage.value;
     state.pendingMessage.value = null;
     if (pending) {
-      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave, onInterrupt);
+      await processStream(agentApi, pending, { showUserInput: true, showAssistantOutput: true }, state, getDomainState, onDomainCommand, onSave, onInterrupt, useAgUi);
     }
   }
 }
