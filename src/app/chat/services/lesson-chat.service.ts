@@ -155,6 +155,7 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting) => { this._waitingForUser = waiting; },
+      this.agentApi.useAgUi,
     );
   }
 
@@ -178,6 +179,7 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting) => { this._waitingForUser = waiting; },
+      this.agentApi.useAgUi,
     );
   }
 
@@ -207,6 +209,7 @@ export class LessonChatService {
       },
       () => this.scheduleSave(),
       (waiting) => { this._waitingForUser = waiting; },
+      this.agentApi.useAgUi,
     );
   }
 

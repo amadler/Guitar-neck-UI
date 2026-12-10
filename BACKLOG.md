@@ -725,6 +725,44 @@ Po wdrożeniu P55 (Thread Separation) znaleziono 4 bugi i 1 słabą asercję tes
 DONE (2026-12-09)
 
 ---
+-------
+
+## AG-UI Migration (Frontend)
+
+**Decyzja:** AG-UI + `@copilotkit/angular@0.7.0` + `@ag-ui/client@1.0.5`. Express + AG-UI adapter, zero nowych serwisów.
+**Plan (BE):** [`plans/agui-migration-plan.md`](plans/agui-migration-plan.md)
+**ADR:** [`docs/adr/0001-adopt-agui-protocol.md`](docs/adr/0001-adopt-agui-protocol.md) (w repo BE)
+
+### [x] PR 2 (FE): Free Chat za flagą
+
+- Instalacja `@copilotkit/angular@0.7.0` + `@ag-ui/client@1.0.5`
+- Modyfikacja `ChatApiService` i `stream-helper.ts` — wybór transportu za flagą (`environment.features.useAgUi`)
+- AG-UI eventy → istniejący model widoku
+- Obsługa anulowania (`abortRun()`)
+- **Zależności:** PR 1 (BE — kontrakt AG-UI i testy)
+- **Kryterium:** UI wyświetla pierwszy tekst przed końcem runu, zmiana gryfu między fragmentami
+- **Stan:** Wdrożone (feature flag `useAgUi: false` w environment)
+
+### [ ] PR 3 (FE): Lesson Mode za flagą
+
+- Przekazać `useAgUi` do `processStream()` w `LessonChatService` (`send()`, `sendRaw()`, `notifyExerciseSubmitted()`)
+- Pauza: `RUN_FINISHED.outcome.type === "interrupt"` + `resume[]` — obsłużone przez `ChatApiService.sendAgUi()`, wystarczy podłączyć
+- Start lekcji (`intent: "lesson-start"`) — `forwardedProps.guitarNeck.intent` już w `sendAgUi()`
+- Zgłoszenie ćwiczenia (`intent: "exercise-submitted"`) — analogicznie
+- Powrót po odświeżeniu (checkpoint) — istniejący `tryRestoreSession()` działa z AG-UI
+- **Zależności:** PR 2 (FE)
+- **Kryterium:** Start lekcji nie pokazuje promptu, powrót do NDJSON lekcji działa
+
+### [ ] PR 4 (FE): Wdrożenie i cleanup
+
+- Testy za Caddy (flush, proxy, rozłączenie)
+- Włączenie flag dla obu trybów (`useAgUi: true` w environment)
+- Decyzja o usunięciu NDJSON
+- Usunięcie martwego kodu: NDJSON `send()` w `ChatApiService`, NDJSON helpers
+- **Zależności:** PR 3 (FE)
+- **Kryterium:** Produkcyjny smoke test, możliwość powrotu bez migracji danych
+
+---
 
 ## Tooling (FE-only)
 
