@@ -39,7 +39,7 @@ export async function processStream(
   getDomainState: () => DomainState,
   onDomainCommand?: (command: DomainCommand) => void,
   onSave?: () => void,
-  onInterrupt?: (waitingForUser: boolean) => void,
+  onInterrupt?: (waitingForUser: boolean, interruptIds?: string[]) => void,
   useAgUi?: boolean,
 ): Promise<void> {
   if (state.loading()) return;
@@ -95,17 +95,16 @@ export async function processStream(
 
         case 'interrupt':
           state.waitingForUser = event.waitingForUser;
-          if (event.interruptIds) {
-            state.interruptIds = event.interruptIds;
-          }
-          onInterrupt?.(event.waitingForUser);
+          const ids = event.interruptIds ?? [];
+          state.interruptIds = ids;
+          onInterrupt?.(event.waitingForUser, ids);
           onSave?.();
           break;
 
         case 'interrupt-resolved':
           state.waitingForUser = false;
           state.interruptIds = [];
-          onInterrupt?.(false);
+          onInterrupt?.(false, []);
           onSave?.();
           break;
 

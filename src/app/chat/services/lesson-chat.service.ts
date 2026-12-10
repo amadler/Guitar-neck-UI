@@ -159,7 +159,7 @@ export class LessonChatService {
         this.domainService.execute(command);
       },
       () => this.scheduleSave(),
-      (waiting) => { this._waitingForUser = waiting; },
+      (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
       this.agentApi.useAgUi,
     );
   }
@@ -183,7 +183,7 @@ export class LessonChatService {
         this.domainService.execute(command);
       },
       () => this.scheduleSave(),
-      (waiting) => { this._waitingForUser = waiting; },
+      (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
       this.agentApi.useAgUi,
     );
   }
@@ -213,7 +213,7 @@ export class LessonChatService {
         this.domainService.execute(command);
       },
       () => this.scheduleSave(),
-      (waiting) => { this._waitingForUser = waiting; },
+      (waiting, ids) => { this._waitingForUser = waiting; if (ids) this._interruptIds = ids; },
       this.agentApi.useAgUi,
     );
   }
