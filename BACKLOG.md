@@ -725,3 +725,18 @@ Po wdrożeniu P55 (Thread Separation) znaleziono 4 bugi i 1 słabą asercję tes
 DONE (2026-12-09)
 
 ---
+
+## Tooling
+
+### P57: Konfiguracja vitest — brak vitest.config.ts
+
+**Problem:** Projekt ma `vitest` w devDependencies, ale brak `vitest.config.ts`. Próba uruchomienia `npx vitest run` kończy się błędem `Cannot read properties of undefined (reading 'config')`. Testy jednostkowe są odpalane przez `ng test` (Karma/Angular test builder), ale nowe testy w [`src/app/services/chat-api-finalization.spec.ts`](src/app/services/chat-api-finalization.spec.ts) używają vitest API (`vi.mock`, `describe`, `it`).
+
+**Rozwiązanie:** Dodać `vitest.config.ts` w katalogu głównym z:
+- `globals: true` — dla `describe`/`it`/`expect` bez importu
+- `include: ['src/**/*.spec.ts']` — tylko testy jednostkowe (bez `e2e/`)
+- Ewentualnie `setupFiles` jeśli potrzebne mocki Angular
+
+**Blokuje:** Uruchomienie testów z `chat-api-finalization.spec.ts`
+
+---
